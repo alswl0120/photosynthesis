@@ -333,18 +333,111 @@ body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif;
   .sim-controls{grid-template-columns:1fr;}
   .concept-grid{grid-template-columns:1fr;}
 }
+
+/* ── Language Selector ── */
+.lang-select-wrap{position:relative;margin-left:auto;}
+.lang-btn{
+  background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.4);
+  color:#fff;border-radius:20px;padding:5px 12px;font-size:.8rem;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;
+  transition:background .2s;
+}
+.lang-btn:hover{background:rgba(255,255,255,.35);}
+.lang-dropdown{
+  position:absolute;top:calc(100% + 8px);right:0;
+  background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);
+  padding:6px;min-width:140px;z-index:999;display:none;
+}
+.lang-dropdown.open{display:block;}
+.lang-opt{
+  padding:8px 12px;border-radius:8px;cursor:pointer;font-size:.85rem;
+  display:flex;align-items:center;gap:8px;color:#333;transition:background .15s;
+}
+.lang-opt:hover{background:#f0fbf4;}
+.lang-opt.active{background:#d4f5d4;color:#1e7a3a;font-weight:700;}
+
+/* ── Chatbot ── */
+.chat-fab{
+  position:fixed;bottom:24px;right:24px;z-index:900;
+  width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(135deg,#1e7a3a,#3aaf5c);
+  border:none;color:#fff;font-size:1.6rem;cursor:pointer;
+  box-shadow:0 4px 20px rgba(58,175,92,.45);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s,box-shadow .2s;
+}
+.chat-fab:hover{transform:scale(1.1);box-shadow:0 6px 28px rgba(58,175,92,.6);}
+.chat-panel{
+  position:fixed;bottom:92px;right:24px;z-index:900;
+  width:320px;max-height:480px;background:#fff;border-radius:20px;
+  box-shadow:0 8px 32px rgba(0,0,0,.16);display:flex;flex-direction:column;
+  transform:scale(0) translateY(20px);transform-origin:bottom right;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .2s;
+  opacity:0;pointer-events:none;overflow:hidden;
+}
+.chat-panel.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all;}
+.chat-header{
+  background:linear-gradient(135deg,#1e7a3a,#3aaf5c);color:#fff;
+  padding:14px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.chat-header .ch-avatar{font-size:1.4rem;}
+.chat-header .ch-info{flex:1;}
+.chat-header .ch-name{font-size:.92rem;font-weight:700;}
+.chat-header .ch-status{font-size:.72rem;opacity:.85;}
+.chat-close{background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;opacity:.8;}
+.chat-close:hover{opacity:1;}
+.chat-api-box{padding:14px;background:#f9f9f9;border-bottom:1px solid #eee;flex-shrink:0;}
+.chat-api-box p{font-size:.75rem;color:#666;margin-bottom:6px;}
+.chat-api-row{display:flex;gap:6px;}
+.chat-api-row input{
+  flex:1;padding:7px 10px;border:1.5px solid #ddd;border-radius:8px;
+  font-size:.78rem;outline:none;transition:border-color .2s;
+}
+.chat-api-row input:focus{border-color:#3aaf5c;}
+.chat-api-row button{
+  padding:7px 12px;background:#3aaf5c;color:#fff;border:none;
+  border-radius:8px;cursor:pointer;font-size:.78rem;font-weight:700;
+  white-space:nowrap;
+}
+.chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:140px;}
+.chat-msg{max-width:80%;padding:9px 12px;border-radius:14px;font-size:.82rem;line-height:1.5;}
+.chat-msg.bot{background:#f0fbf4;color:#333;align-self:flex-start;border-bottom-left-radius:4px;}
+.chat-msg.user{background:linear-gradient(135deg,#1e7a3a,#3aaf5c);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+.chat-msg.typing{background:#f0f0f0;color:#999;font-style:italic;}
+.chat-input-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #eee;flex-shrink:0;}
+.chat-input-row input{
+  flex:1;padding:9px 12px;border:1.5px solid #ddd;border-radius:20px;
+  font-size:.82rem;outline:none;transition:border-color .2s;
+}
+.chat-input-row input:focus{border-color:#3aaf5c;}
+.chat-input-row button{
+  width:36px;height:36px;background:#3aaf5c;color:#fff;border:none;
+  border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:background .2s;
+}
+.chat-input-row button:hover{background:#1e7a3a;}
+@media(max-width:400px){
+  .chat-panel{width:calc(100vw - 24px);right:12px;}
+  .chat-fab{bottom:16px;right:16px;}
+}
 </style>
 </head>
 <body>
 
 <!-- ══ WELCOME ══ -->
 <div id="scr-welcome" class="screen active">
+  <div style="position:absolute;top:16px;right:16px;">
+    <div class="lang-select-wrap">
+      <button class="lang-btn" onclick="toggleLangMenu(this)">🌐 <span id="wc-lang-label">한국어</span> ▾</button>
+      <div class="lang-dropdown" id="wc-lang-dropdown"></div>
+    </div>
+  </div>
   <div class="wc-box">
     <div class="logo">🌿</div>
-    <h1>광합성 탐험대</h1>
-    <p>식물이 스스로 밥을 만드는 신기한 광합성!<br>함께 배워봐요 🚀</p>
+    <h1 id="wc-title">광합성 탐험대</h1>
+    <p id="wc-desc">식물이 스스로 밥을 만드는 신기한 광합성!<br>함께 배워봐요 🚀</p>
     <input type="text" id="nameInput" placeholder="이름을 입력해주세요" maxlength="10">
-    <button class="btn-start" onclick="startLearning()">탐험 시작하기 🌱</button>
+    <button class="btn-start" onclick="startLearning()" id="wc-btn">탐험 시작하기 🌱</button>
   </div>
 </div>
 
@@ -353,6 +446,10 @@ body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif;
   <header class="g-header">
     <span class="title" id="map-title">광합성 탐험대</span>
     <div class="xp-chip">⭐ <span id="header-xp">0</span> XP</div>
+    <div class="lang-select-wrap">
+      <button class="lang-btn" onclick="toggleLangMenu(this)">🌐 ▾</button>
+      <div class="lang-dropdown" id="map-lang-dropdown"></div>
+    </div>
   </header>
   <div class="map-wrap">
     <div class="student-banner">
@@ -375,6 +472,10 @@ body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif;
     <button class="back-btn" onclick="goMap()">←</button>
     <span class="title" id="unit-header-title"></span>
     <div class="xp-chip">⭐ <span id="unit-xp">0</span> XP</div>
+    <div class="lang-select-wrap">
+      <button class="lang-btn" onclick="toggleLangMenu(this)">🌐 ▾</button>
+      <div class="lang-dropdown" id="unit-lang-dropdown"></div>
+    </div>
   </header>
   <div class="unit-wrap">
     <div id="phase-content"></div>
@@ -1257,6 +1358,398 @@ function updateSim(){
 loadState();
 if(ST.name)document.getElementById('nameInput').value=ST.name;
 document.getElementById('nameInput').addEventListener('keypress',e=>{if(e.key==='Enter')startLearning();});
+
+/* ═══════════════════════════════════════════
+   I18N – MULTILINGUAL SYSTEM
+═══════════════════════════════════════════ */
+const LANGS = [
+  {code:'ko', label:'한국어', flag:'🇰🇷'},
+  {code:'en', label:'English', flag:'🇺🇸'},
+  {code:'sw', label:'Kiswahili', flag:'🇰🇪'},
+  {code:'km', label:'ភាសាខ្មែរ', flag:'🇰🇭'},
+  {code:'hi', label:'हिन्दी', flag:'🇮🇳'},
+];
+let currentLang = 'ko';
+
+const T = {
+  ko:{
+    appTitle:'광합성 탐험대',
+    wcDesc:'식물이 스스로 밥을 만드는 신기한 광합성!<br>함께 배워봐요 🚀',
+    wcPlaceholder:'이름을 입력해주세요',
+    wcBtn:'탐험 시작하기 🌱',
+    wcAlert:'이름을 입력해주세요!',
+    mapCurriculum:'📚 학습 커리큘럼',
+    quizBtn:'📝 단원 퀴즈 풀기',
+    lockedAlert:'이전 단원을 먼저 완료해야 열려요! 🔒',
+    explorer:'탐험대원',
+    weakTitle:'다시 확인해봐요!',
+    weakSuffix:' 개념을 복습하면 완벽해요!',
+    weakHint:'이번엔 집중해봐요!',
+    lastWeak:'개념이 어려웠어요.',
+    resultPerfect:'완벽해요! 모든 문제를 맞혔어요! 🎉',
+    resultGood:'잘 했어요! 조금만 더 연습하면 완벽해질 거예요! 👏',
+    resultOk:'괜찮아요! 다시 한번 복습하고 도전해봐요! 💪',
+    resultTry:'어려웠죠? 같이 복습하고 다시 도전해봐요! 📚',
+    reviewTitle:'🔍 이 부분을 다시 확인해봐요!',
+    correctLabel:'✅ 정답:',
+    btnRetry:'🔄 이 단원 다시 보기',
+    btnQuizRetry:'📝 퀴즈 다시 도전',
+    btnNext:'다음 단원',
+    btnMap:'🗺️ 커리큘럼 지도로',
+    unlockedBanner:'단원이 열렸어요!',
+    xpGained:'⭐ +{xp} XP 획득!',
+    chatName:'초록이 AI 튜터',
+    chatStatus:'광합성 전문 선생님',
+    chatWelcome:'안녕하세요! 저는 초록이예요 🌿<br>광합성에 대해 뭐든지 물어보세요!',
+    chatApiLabel:'🔑 OpenAI API 키를 입력해야 채팅할 수 있어요:',
+    chatPlaceholder:'질문을 입력하세요...',
+    chatTyping:'입력 중...',
+    simRate:['🌱 멈춤','🌿 느림','🌳 보통','⚡ 활발!','🚀 최고!'],
+    units:[
+      {name:'광합성이란?',sub:'광합성의 기본 개념을 배워봐요'},
+      {name:'광합성 과정 영상',sub:'애니메이션으로 과정을 살펴봐요'},
+      {name:'시뮬레이션',sub:'직접 조작하며 실험해봐요'},
+      {name:'심화 탐구',sub:'더 깊이 배워보는 고급 내용'},
+    ],
+    levels:['🌱 새싹 탐험가','🌿 광합성 학습자','🌳 광합성 탐험가','⭐ 광합성 박사'],
+    systemPrompt:'You are 초록이 (Chorok-i), a friendly AI photosynthesis tutor for Korean 3rd grade elementary school students. Always respond in Korean. Keep answers simple, fun, and educational. Use emojis. Max 3 sentences.',
+  },
+  en:{
+    appTitle:'Photosynthesis Explorer',
+    wcDesc:'Plants make their own food — it\'s photosynthesis!<br>Let\'s learn together 🚀',
+    wcPlaceholder:'Enter your name',
+    wcBtn:'Start Exploring 🌱',
+    wcAlert:'Please enter your name!',
+    mapCurriculum:'📚 Learning Curriculum',
+    quizBtn:'📝 Take Unit Quiz',
+    lockedAlert:'Complete the previous unit first! 🔒',
+    explorer:'Explorer',
+    weakTitle:'Let\'s Review!',
+    weakSuffix:' — review these topics to master them!',
+    weakHint:'Focus on these this time!',
+    lastWeak:'topics were tricky last time.',
+    resultPerfect:'Perfect! You got everything right! 🎉',
+    resultGood:'Great job! A little more practice and you\'ll be perfect! 👏',
+    resultOk:'Not bad! Review and try again! 💪',
+    resultTry:'It was tough, huh? Let\'s review together! 📚',
+    reviewTitle:'🔍 Review These Parts',
+    correctLabel:'✅ Answer:',
+    btnRetry:'🔄 Review Unit',
+    btnQuizRetry:'📝 Retry Quiz',
+    btnNext:'Next Unit',
+    btnMap:'🗺️ Curriculum Map',
+    unlockedBanner:'unit is unlocked!',
+    xpGained:'⭐ +{xp} XP earned!',
+    chatName:'Greenie AI Tutor',
+    chatStatus:'Photosynthesis Expert',
+    chatWelcome:'Hello! I\'m Greenie 🌿<br>Ask me anything about photosynthesis!',
+    chatApiLabel:'🔑 Enter your OpenAI API key to chat:',
+    chatPlaceholder:'Type your question...',
+    chatTyping:'Typing...',
+    simRate:['🌱 Stopped','🌿 Slow','🌳 Normal','⚡ Active!','🚀 Max!'],
+    units:[
+      {name:'What is Photosynthesis?',sub:'Learn the basic concepts'},
+      {name:'Process Animation',sub:'Watch a step-by-step animation'},
+      {name:'Simulation',sub:'Experiment hands-on'},
+      {name:'Deep Dive',sub:'Advanced content'},
+    ],
+    levels:['🌱 Sprout Explorer','🌿 Photosynthesis Learner','🌳 Photosynthesis Explorer','⭐ Photosynthesis Master'],
+    systemPrompt:'You are Greenie, a friendly AI photosynthesis tutor for 3rd grade elementary school students. Always respond in English. Keep answers simple, fun, and educational. Use emojis. Max 3 sentences.',
+  },
+  sw:{
+    appTitle:'Msafara wa Usanisinuru',
+    wcDesc:'Mimea hutengeneza chakula chao wenyewe — hii ni usanisinuru!<br>Hebu tujifunze pamoja 🚀',
+    wcPlaceholder:'Ingiza jina lako',
+    wcBtn:'Anza Kuchunguza 🌱',
+    wcAlert:'Tafadhali ingiza jina lako!',
+    mapCurriculum:'📚 Mtaala wa Kujifunza',
+    quizBtn:'📝 Fanya Jaribio',
+    lockedAlert:'Maliza kipande cha awali kwanza! 🔒',
+    explorer:'Mchunguzi',
+    weakTitle:'Hebu Turudie!',
+    weakSuffix:' — rudia mada hizi!',
+    weakHint:'Zingatia mada hizi wakati huu!',
+    lastWeak:'mada zilikuwa ngumu mara ya mwisho.',
+    resultPerfect:'Kamili! Ulijibu kila kitu sahihi! 🎉',
+    resultGood:'Vizuri sana! Mazoezi zaidi utakuwa kamili! 👏',
+    resultOk:'Sawa! Rudia na jaribu tena! 💪',
+    resultTry:'Ilikuwa ngumu, sivyo? Hebu turudie pamoja! 📚',
+    reviewTitle:'🔍 Rudia Sehemu Hizi',
+    correctLabel:'✅ Jibu:',
+    btnRetry:'🔄 Rudia Kipande',
+    btnQuizRetry:'📝 Jaribu Tena',
+    btnNext:'Kipande Kinachofuata',
+    btnMap:'🗺️ Ramani ya Mtaala',
+    unlockedBanner:'kipande kimefunguliwa!',
+    xpGained:'⭐ +{xp} XP inapatikana!',
+    chatName:'Kijani AI Mwalimu',
+    chatStatus:'Mtaalamu wa Usanisinuru',
+    chatWelcome:'Habari! Mimi ni Kijani 🌿<br>Niulize chochote kuhusu usanisinuru!',
+    chatApiLabel:'🔑 Ingiza ufunguo wako wa OpenAI API:',
+    chatPlaceholder:'Andika swali lako...',
+    chatTyping:'Inaandika...',
+    simRate:['🌱 Imesimama','🌿 Polepole','🌳 Kawaida','⚡ Inafanya kazi!','🚀 Kikamilifu!'],
+    units:[
+      {name:'Usanisinuru ni Nini?',sub:'Jifunza dhana za msingi'},
+      {name:'Mchakato wa Usanisinuru',sub:'Tazama uhuishaji'},
+      {name:'Uigaji',sub:'Jaribio la mikono'},
+      {name:'Kina zaidi',sub:'Maudhui ya hali ya juu'},
+    ],
+    levels:['🌱 Chipukizi Mchunguzi','🌿 Mwanafunzi wa Usanisinuru','🌳 Mchunguzi wa Usanisinuru','⭐ Daktari wa Usanisinuru'],
+    systemPrompt:'You are Kijani, a friendly AI photosynthesis tutor for 3rd grade elementary school students. Always respond in Swahili. Keep answers simple, fun, and educational. Use emojis. Max 3 sentences.',
+  },
+  km:{
+    appTitle:'អ្នករុករករូបសំយោគ',
+    wcDesc:'រុក្ខជាតិផលិតអាហារផ្ទាល់ខ្លួន — នោះគឺជារូបសំយោគ!<br>តោះរៀនជាមួយគ្នា 🚀',
+    wcPlaceholder:'បញ្ចូលឈ្មោះរបស់អ្នក',
+    wcBtn:'ចាប់ផ្តើមរុករក 🌱',
+    wcAlert:'សូមបញ្ចូលឈ្មោះរបស់អ្នក!',
+    mapCurriculum:'📚 កម្មវិធីសិក្សា',
+    quizBtn:'📝 ធ្វើតេស្ត',
+    lockedAlert:'បញ្ចប់មេរៀនមុនសិន! 🔒',
+    explorer:'អ្នករុករក',
+    weakTitle:'តោះត្រឡប់ទៅមើលវិញ!',
+    weakSuffix:' — ត្រឡប់ទៅបំប៉ននូវប្រធានបទទាំងនេះ!',
+    weakHint:'ផ្តោតលើប្រធានបទទាំងនេះ!',
+    lastWeak:'ប្រធានបទពិបាកលើកមុន។',
+    resultPerfect:'ល្អឥតខ្ចោះ! អ្នកឆ្លើយគ្រប់ត្រឹមត្រូវ! 🎉',
+    resultGood:'ល្អណាស់! ហាត់ទៀតបន្តិចក៏ល្អ! 👏',
+    resultOk:'អត់អីទេ! ត្រឡប់ទៅរៀនហើយព្យាយាមម្តងទៀត! 💪',
+    resultTry:'លំបាកដែរ? តោះត្រឡប់ទៅរៀនជាមួយគ្នា! 📚',
+    reviewTitle:'🔍 ត្រឡប់ទៅបំប៉នផ្នែកទាំងនេះ',
+    correctLabel:'✅ ចម្លើយ:',
+    btnRetry:'🔄 ត្រឡប់ទៅមេរៀនវិញ',
+    btnQuizRetry:'📝 ធ្វើតេស្តម្តងទៀត',
+    btnNext:'មេរៀនបន្ទាប់',
+    btnMap:'🗺️ ផែនទីកម្មវិធីសិក្សា',
+    unlockedBanner:'មេរៀនត្រូវបានបើក!',
+    xpGained:'⭐ +{xp} XP បានទទួល!',
+    chatName:'ក្រហមខ្ទឹម AI គ្រូ',
+    chatStatus:'អ្នកជំនាញរូបសំយោគ',
+    chatWelcome:'សួស្តី! ខ្ញុំជា Greenie 🌿<br>សួរខ្ញុំអំពីរូបសំយោគបានទាំងអស់!',
+    chatApiLabel:'🔑 បញ្ចូលលេខកូដ OpenAI API:',
+    chatPlaceholder:'វាយសំណួររបស់អ្នក...',
+    chatTyping:'កំពុងវាយ...',
+    simRate:['🌱 ឈប់','🌿 យឺត','🌳 ធម្មតា','⚡ សកម្ម!','🚀 ពេញទំហឹង!'],
+    units:[
+      {name:'រូបសំយោគគឺជាអ្វី?',sub:'រៀនគំនិតមូលដ្ឋាន'},
+      {name:'ដំណើរការរូបសំយោគ',sub:'មើលចលនា'},
+      {name:'ការក្លែងធ្វើ',sub:'ការពិសោធន៍ដោយដៃ'},
+      {name:'ស្វែងយល់ជ្រៅ',sub:'មាតិកាកម្រិតខ្ពស់'},
+    ],
+    levels:['🌱 អ្នករុករកដំបូង','🌿 អ្នករៀនរូបសំយោគ','🌳 អ្នករុករករូបសំយោគ','⭐ បណ្ឌិតរូបសំយោគ'],
+    systemPrompt:'You are a friendly AI photosynthesis tutor for 3rd grade elementary school students. Always respond in Khmer (Cambodian). Keep answers simple, fun, and educational. Use emojis. Max 3 sentences.',
+  },
+  hi:{
+    appTitle:'प्रकाश संश्लेषण अभियान',
+    wcDesc:'पौधे खुद अपना खाना बनाते हैं — यही है प्रकाश संश्लेषण!<br>चलो साथ सीखते हैं 🚀',
+    wcPlaceholder:'अपना नाम लिखें',
+    wcBtn:'अभियान शुरू करें 🌱',
+    wcAlert:'कृपया अपना नाम लिखें!',
+    mapCurriculum:'📚 पाठ्यक्रम',
+    quizBtn:'📝 इकाई प्रश्नोत्तरी',
+    lockedAlert:'पहले पिछली इकाई पूरी करें! 🔒',
+    explorer:'अभियानी',
+    weakTitle:'दोबारा देखते हैं!',
+    weakSuffix:' — इन विषयों को फिर से पढ़ें!',
+    weakHint:'इस बार इन पर ध्यान दें!',
+    lastWeak:'विषय पिछली बार कठिन थे।',
+    resultPerfect:'शानदार! सभी प्रश्न सही! 🎉',
+    resultGood:'बहुत अच्छा! थोड़ा और अभ्यास करो! 👏',
+    resultOk:'ठीक है! दोबारा पढ़कर कोशिश करो! 💪',
+    resultTry:'मुश्किल था? चलो साथ दोहराते हैं! 📚',
+    reviewTitle:'🔍 इन भागों को दोबारा देखें',
+    correctLabel:'✅ सही उत्तर:',
+    btnRetry:'🔄 इकाई दोबारा देखें',
+    btnQuizRetry:'📝 प्रश्नोत्तरी फिर से',
+    btnNext:'अगली इकाई',
+    btnMap:'🗺️ पाठ्यक्रम मानचित्र',
+    unlockedBanner:'इकाई खुल गई!',
+    xpGained:'⭐ +{xp} XP मिला!',
+    chatName:'हरित AI शिक्षक',
+    chatStatus:'प्रकाश संश्लेषण विशेषज्ञ',
+    chatWelcome:'नमस्ते! मैं हरित हूँ 🌿<br>प्रकाश संश्लेषण के बारे में कुछ भी पूछो!',
+    chatApiLabel:'🔑 चैट के लिए OpenAI API कुंजी डालें:',
+    chatPlaceholder:'अपना सवाल लिखें...',
+    chatTyping:'लिख रहा है...',
+    simRate:['🌱 रुका हुआ','🌿 धीमा','🌳 सामान्य','⚡ सक्रिय!','🚀 अधिकतम!'],
+    units:[
+      {name:'प्रकाश संश्लेषण क्या है?',sub:'मूल अवधारणाएँ सीखें'},
+      {name:'प्रक्रिया एनिमेशन',sub:'चरण-दर-चरण एनिमेशन देखें'},
+      {name:'सिमुलेशन',sub:'हाथों से प्रयोग करें'},
+      {name:'गहन अध्ययन',sub:'उन्नत सामग्री'},
+    ],
+    levels:['🌱 नन्हा अभियानी','🌿 प्रकाश संश्लेषण शिक्षार्थी','🌳 प्रकाश संश्लेषण अभियानी','⭐ प्रकाश संश्लेषण विशेषज्ञ'],
+    systemPrompt:'You are Harit, a friendly AI photosynthesis tutor for 3rd grade elementary school students. Always respond in Hindi. Keep answers simple, fun, and educational. Use emojis. Max 3 sentences.',
+  },
+};
+
+function t(key){ return (T[currentLang]||T.ko)[key] || T.ko[key] || key; }
+
+function toggleLangMenu(btn){
+  const dd = btn.nextElementSibling;
+  document.querySelectorAll('.lang-dropdown').forEach(d=>{ if(d!==dd) d.classList.remove('open'); });
+  dd.classList.toggle('open');
+  if(dd.innerHTML==='') renderLangDropdown(dd);
+}
+function renderLangDropdown(dd){
+  dd.innerHTML = LANGS.map(l=>`
+    <div class="lang-opt ${l.code===currentLang?'active':''}" onclick="setLang('${l.code}',this.closest('.lang-dropdown'))">
+      ${l.flag} ${l.label}
+    </div>`).join('');
+}
+function setLang(code, dd){
+  currentLang = code;
+  document.querySelectorAll('.lang-dropdown').forEach(d=>{
+    d.classList.remove('open');
+    d.innerHTML='';
+  });
+  applyLang();
+}
+function applyLang(){
+  const l = T[currentLang]||T.ko;
+  // Welcome screen
+  const wcTitle = document.getElementById('wc-title');
+  if(wcTitle) wcTitle.textContent = l.appTitle;
+  const wcDesc = document.getElementById('wc-desc');
+  if(wcDesc) wcDesc.innerHTML = l.wcDesc;
+  const nameInput = document.getElementById('nameInput');
+  if(nameInput) nameInput.placeholder = l.wcPlaceholder;
+  const wcBtn = document.getElementById('wc-btn');
+  if(wcBtn) wcBtn.textContent = l.wcBtn;
+  const wcLangLabel = document.getElementById('wc-lang-label');
+  if(wcLangLabel){
+    const lang = LANGS.find(x=>x.code===currentLang);
+    wcLangLabel.textContent = lang ? lang.label : '';
+  }
+  // Chat UI
+  const chName = document.getElementById('ch-name');
+  if(chName) chName.textContent = l.chatName;
+  const chStatus = document.getElementById('ch-status');
+  if(chStatus) chStatus.textContent = l.chatStatus;
+  const chatWelcomeMsg = document.getElementById('chat-welcome-msg');
+  if(chatWelcomeMsg) chatWelcomeMsg.innerHTML = l.chatWelcome;
+  const chatApiLabel = document.getElementById('chat-api-label');
+  if(chatApiLabel) chatApiLabel.textContent = l.chatApiLabel;
+  const chatInput = document.getElementById('chatInput');
+  if(chatInput) chatInput.placeholder = l.chatPlaceholder;
+  // Quiz button
+  const qbtn = document.querySelector('#phase-content-btn button');
+  if(qbtn) qbtn.textContent = l.quizBtn;
+  // Map title
+  const mapTitleEl = document.getElementById('map-title');
+  if(mapTitleEl && ST && ST.name) mapTitleEl.textContent = ST.name + (currentLang==='ko'?'의 탐험대':' — '+l.appTitle);
+  // Re-render map if on map screen
+  if(document.getElementById('scr-map').classList.contains('active')) renderMap();
+  // Re-render unit content if on unit screen
+  if(document.getElementById('scr-unit').classList.contains('active')) renderUnitContent(currentUnit);
+}
+
+// Close dropdowns when clicking outside
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.lang-select-wrap')){
+    document.querySelectorAll('.lang-dropdown').forEach(d=>d.classList.remove('open'));
+  }
+});
+
+/* ═══════════════════════════════════════════
+   GPT CHATBOT
+═══════════════════════════════════════════ */
+let chatApiKey = '';
+let chatHistory = [];
+
+function toggleChat(){
+  const panel = document.getElementById('chatPanel');
+  panel.classList.toggle('open');
+}
+function setApiKey(){
+  const val = document.getElementById('chatApiInput').value.trim();
+  if(!val.startsWith('sk-')){ alert('올바른 API 키 형식이 아니에요. sk- 로 시작해야 해요.'); return; }
+  chatApiKey = val;
+  document.getElementById('chatApiBox').style.display='none';
+  addBotMsg((T[currentLang]||T.ko).chatWelcome);
+}
+function addBotMsg(html, isTyping=false){
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg bot' + (isTyping?' typing':'');
+  div.innerHTML = html;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+function addUserMsg(text){
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg user';
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+async function sendChat(){
+  if(!chatApiKey){ alert((T[currentLang]||T.ko).chatApiLabel); return; }
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value='';
+  addUserMsg(text);
+  chatHistory.push({role:'user',content:text});
+  const l = T[currentLang]||T.ko;
+  const typing = addBotMsg(l.chatTyping, true);
+  try{
+    const res = await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+chatApiKey},
+      body:JSON.stringify({
+        model:'gpt-3.5-turbo',
+        messages:[
+          {role:'system',content:l.systemPrompt},
+          ...chatHistory.slice(-8),
+        ],
+        max_tokens:200,
+        temperature:0.7,
+      }),
+    });
+    const data = await res.json();
+    if(data.error){ typing.innerHTML='❌ '+data.error.message; return; }
+    const reply = data.choices[0].message.content;
+    typing.className='chat-msg bot';
+    typing.innerHTML = reply.replace(/\n/g,'<br>');
+    chatHistory.push({role:'assistant',content:reply});
+  } catch(e){
+    typing.innerHTML='❌ 네트워크 오류가 발생했어요. 다시 시도해주세요.';
+  }
+}
+
+// Initialize
+applyLang();
 </script>
+
+<!-- ══ CHATBOT ══ -->
+<button class="chat-fab" id="chatFab" onclick="toggleChat()" title="AI 튜터">🌿</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-header">
+    <div class="ch-avatar">🌿</div>
+    <div class="ch-info">
+      <div class="ch-name" id="ch-name">초록이 AI 튜터</div>
+      <div class="ch-status" id="ch-status">광합성 전문 선생님</div>
+    </div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-api-box" id="chatApiBox">
+    <p id="chat-api-label">🔑 OpenAI API 키를 입력해야 채팅할 수 있어요:</p>
+    <div class="chat-api-row">
+      <input type="password" id="chatApiInput" placeholder="sk-..." />
+      <button onclick="setApiKey()">✓</button>
+    </div>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg bot" id="chat-welcome-msg">안녕하세요! 저는 초록이예요 🌿<br>광합성에 대해 뭐든지 물어보세요!</div>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="질문을 입력하세요..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button onclick="sendChat()">➤</button>
+  </div>
+</div>
 </body>
 </html>
