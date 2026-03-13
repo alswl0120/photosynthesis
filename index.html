@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>광합성 탐험대 🌿</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --g:#3aaf5c;--dg:#1e7a3a;--lg:#d4f5d4;
+  --y:#ffe135;--sky:#87ceeb;--blue:#4a9eff;
+  --pur:#9b59b6;--or:#ff8c00;--bg:#f0fbf4;
+  --card:#fff;--txt:#333;--light:#666;
+  --red:#e74c3c;--gold:#f1c40f;
+}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif;
+  background:var(--bg);color:var(--txt);min-height:100vh;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;}
+
+/* ══ WELCOME ══ */
+#scr-welcome{
+  display:none;align-items:center;justify-content:center;
+  min-height:100vh;
+  background:linear-gradient(135deg,#1e7a3a 0%,#3aaf5c 50%,#87ceeb 100%);
+}
+#scr-welcome.active{display:flex;}
+.wc-box{
+  background:#fff;border-radius:28px;padding:48px 40px;
+  max-width:480px;width:90%;text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.18);
+}
+.wc-box .logo{font-size:4rem;margin-bottom:12px;}
+.wc-box h1{font-size:1.9rem;color:var(--dg);margin-bottom:8px;}
+.wc-box p{color:var(--light);margin-bottom:28px;font-size:.98rem;}
+.wc-box input{
+  width:100%;padding:14px 18px;border:2.5px solid var(--lg);
+  border-radius:14px;font-size:1.05rem;outline:none;
+  transition:border-color .2s;margin-bottom:18px;
+}
+.wc-box input:focus{border-color:var(--g);}
+.btn-start{
+  width:100%;padding:15px;background:linear-gradient(135deg,var(--dg),var(--g));
+  color:#fff;border:none;border-radius:14px;font-size:1.1rem;font-weight:700;
+  cursor:pointer;transition:transform .15s,box-shadow .15s;
+  box-shadow:0 4px 16px rgba(30,122,58,.35);
+}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(30,122,58,.45);}
+.btn-start:active{transform:translateY(0);}
+
+/* ══ GLOBAL HEADER ══ */
+.g-header{
+  background:linear-gradient(135deg,var(--dg),var(--g));
+  color:#fff;padding:0 20px;
+  display:flex;align-items:center;gap:14px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,.15);
+  min-height:62px;
+}
+.g-header .back-btn{
+  background:rgba(255,255,255,.2);border:none;color:#fff;
+  font-size:1.2rem;width:38px;height:38px;border-radius:50%;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:background .2s;
+}
+.g-header .back-btn:hover{background:rgba(255,255,255,.35);}
+.g-header .title{font-size:1.1rem;font-weight:700;flex:1;}
+.xp-chip{
+  background:rgba(255,255,255,.22);border-radius:20px;
+  padding:5px 12px;font-size:.82rem;font-weight:600;
+  display:flex;align-items:center;gap:5px;white-space:nowrap;
+}
+
+/* ══ MAP SCREEN ══ */
+.map-wrap{max-width:860px;margin:0 auto;padding:24px 16px 40px;}
+.student-banner{
+  background:#fff;border-radius:18px;padding:18px 22px;
+  margin-bottom:24px;display:flex;align-items:center;gap:14px;
+  box-shadow:0 2px 12px rgba(0,0,0,.07);
+}
+.avatar{
+  width:54px;height:54px;border-radius:50%;
+  background:linear-gradient(135deg,var(--g),var(--sky));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;flex-shrink:0;
+}
+.student-info{flex:1;}
+.student-info .sname{font-size:1.1rem;font-weight:700;color:var(--dg);}
+.student-info .slevel{font-size:.82rem;color:var(--light);margin-top:2px;}
+.xp-bar-wrap{margin-top:6px;background:#eee;border-radius:99px;height:7px;}
+.xp-bar-fill{height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--g),var(--y));
+  transition:width .6s cubic-bezier(.4,0,.2,1);}
+
+.map-title{font-size:1.05rem;font-weight:700;color:var(--dg);
+  margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+
+.curr-path{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:0;position:relative;
+}
+.curr-path::before{
+  content:'';position:absolute;top:44px;left:12.5%;right:12.5%;height:6px;
+  background:repeating-linear-gradient(90deg,#c8e6c9 0,#c8e6c9 12px,transparent 12px,transparent 22px);
+  border-radius:3px;z-index:0;
+}
+.unit-node{
+  display:flex;flex-direction:column;align-items:center;
+  position:relative;z-index:1;cursor:pointer;transition:transform .2s;
+}
+.unit-node:hover:not(.locked){transform:translateY(-4px);}
+.unit-icon-wrap{
+  width:80px;height:80px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;border:4px solid #fff;
+  box-shadow:0 4px 16px rgba(0,0,0,.12);
+  margin-bottom:10px;position:relative;transition:box-shadow .2s;
+  background:#fff;
+}
+.unit-node:hover:not(.locked) .unit-icon-wrap{box-shadow:0 8px 24px rgba(0,0,0,.18);}
+.unit-node.locked .unit-icon-wrap{background:#e8e8e8;filter:grayscale(1);}
+.unit-node.unlocked .unit-icon-wrap{background:linear-gradient(135deg,var(--lg),#fff);}
+.unit-node.completed .unit-icon-wrap{background:linear-gradient(135deg,#c8f7d8,var(--lg));border-color:var(--g);}
+.lock-badge{
+  position:absolute;bottom:-4px;right:-4px;background:#999;color:#fff;
+  border-radius:50%;width:22px;height:22px;font-size:.72rem;
+  display:flex;align-items:center;justify-content:center;
+}
+.unit-node-name{font-size:.78rem;font-weight:600;text-align:center;color:var(--txt);max-width:88px;}
+.unit-node.locked .unit-node-name{color:#aaa;}
+.stars{font-size:.8rem;margin-top:4px;height:16px;}
+
+.weak-remind{
+  background:linear-gradient(135deg,#fff8e1,#fff3cd);
+  border:1.5px solid #ffd54f;border-radius:14px;
+  padding:14px 18px;margin-bottom:18px;
+  font-size:.88rem;color:#6d4c1a;
+  display:flex;align-items:flex-start;gap:10px;
+}
+.weak-remind .wr-icon{font-size:1.3rem;flex-shrink:0;}
+
+/* ══ UNIT SCREEN ══ */
+.unit-wrap{max-width:860px;margin:0 auto;padding:24px 16px 60px;}
+.unit-header{
+  background:#fff;border-radius:18px;padding:18px 22px;
+  margin-bottom:22px;display:flex;align-items:center;gap:16px;
+  box-shadow:0 2px 12px rgba(0,0,0,.07);
+}
+.unit-header .u-icon{font-size:2.2rem;}
+.unit-header .u-info h2{font-size:1.15rem;font-weight:700;color:var(--dg);}
+.unit-header .u-info p{font-size:.82rem;color:var(--light);margin-top:3px;}
+.unit-header .u-step{
+  margin-left:auto;background:var(--lg);
+  color:var(--dg);font-size:.78rem;font-weight:700;
+  padding:5px 12px;border-radius:20px;white-space:nowrap;
+}
+.card{
+  background:#fff;border-radius:18px;padding:22px 22px;
+  margin-bottom:18px;box-shadow:0 2px 12px rgba(0,0,0,.07);
+}
+.card h3{font-size:1rem;font-weight:700;color:var(--dg);margin-bottom:12px;}
+.section-badge{
+  display:inline-block;background:var(--lg);color:var(--dg);
+  font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:10px;
+}
+.concept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
+.concept-item{
+  border-radius:14px;padding:16px 14px;text-align:center;
+  background:linear-gradient(135deg,#f0fbf4,#e8f5e9);
+  border:1.5px solid #c8e6c9;
+}
+.concept-item .ci-icon{font-size:2.2rem;margin-bottom:8px;}
+.concept-item .ci-title{font-size:.88rem;font-weight:700;color:var(--dg);margin-bottom:4px;}
+.concept-item .ci-desc{font-size:.78rem;color:var(--light);line-height:1.5;}
+.formula-box{
+  background:linear-gradient(135deg,#e3f2fd,#bbdefb);
+  border-radius:14px;padding:18px 16px;text-align:center;
+  border:1.5px solid #90caf9;margin-top:4px;
+}
+.formula-box .formula{font-size:1rem;font-weight:700;color:#1565c0;line-height:1.9;}
+.formula-box .formula span{color:#e65100;}
+
+/* ── animation player ── */
+.anim-player{
+  position:relative;border-radius:16px;overflow:hidden;
+  background:#0a1a2e;box-shadow:0 6px 24px rgba(0,0,0,.18);
+}
+#animCanvas{width:100%;display:block;aspect-ratio:16/9;}
+.subtitle-box{
+  position:absolute;bottom:68px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.62);color:#fff;font-size:1.05rem;font-weight:600;
+  padding:8px 20px;border-radius:24px;pointer-events:none;
+  transition:opacity .3s;max-width:90%;text-align:center;
+}
+.scene-badge{
+  position:absolute;top:12px;right:14px;background:rgba(0,0,0,.45);
+  color:#fff;font-size:.78rem;padding:4px 10px;border-radius:20px;pointer-events:none;
+}
+.anim-controls{background:#1a2a3a;padding:10px 14px 12px;}
+.progress-wrap{width:100%;height:6px;background:#2a3a4a;border-radius:3px;cursor:pointer;margin-bottom:10px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--g),#7de89a);border-radius:3px;width:0%;transition:width .2s linear;}
+.ctrl-row{display:flex;align-items:center;gap:10px;}
+.ctrl-btn{
+  background:var(--g);border:none;color:#fff;font-size:1rem;
+  width:36px;height:36px;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:background .2s,transform .1s;
+}
+.ctrl-btn:hover{background:var(--dg);}
+.ctrl-btn:active{transform:scale(.92);}
+.time-label{color:#aac;font-size:.82rem;flex-shrink:0;}
+.scene-dots{display:flex;gap:6px;margin-left:auto;}
+.scene-dot{width:8px;height:8px;border-radius:50%;background:#3a4a5a;cursor:pointer;transition:background .2s,transform .2s;}
+.scene-dot.active{background:var(--g);transform:scale(1.35);}
+
+/* ── simulation ── */
+.sim-scene{
+  border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#87ceeb,#5ba3c9);
+  position:relative;height:260px;
+}
+#sim-canvas{width:100%;height:100%;}
+.sim-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px;}
+.sim-ctrl{background:var(--lg);border-radius:14px;padding:12px 10px;text-align:center;}
+.sim-ctrl label{display:block;font-size:.78rem;font-weight:700;color:var(--dg);margin-bottom:6px;}
+.sim-ctrl input[type=range]{width:100%;accent-color:var(--g);}
+.sim-ctrl .val{font-size:.82rem;color:var(--light);margin-top:3px;}
+.sim-output{
+  margin-top:14px;background:linear-gradient(135deg,#e8f5e9,#f0fbf4);
+  border-radius:14px;padding:14px 16px;display:flex;gap:16px;flex-wrap:wrap;
+}
+.sim-out-item{text-align:center;flex:1;min-width:80px;}
+.sim-out-item .soi-label{font-size:.75rem;color:var(--light);margin-bottom:4px;}
+.sim-out-item .soi-val{font-size:1.2rem;font-weight:700;color:var(--dg);}
+.sim-out-item .soi-bar{height:6px;background:#c8e6c9;border-radius:3px;margin-top:4px;}
+.sim-out-item .soi-bar-fill{height:100%;background:var(--g);border-radius:3px;transition:width .4s;}
+.fact-list{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.fact-list li{
+  background:#f9f9f9;border-radius:12px;padding:12px 14px;
+  font-size:.88rem;line-height:1.5;border-left:4px solid var(--g);
+}
+.fact-list li strong{color:var(--dg);}
+
+/* ── quiz ── */
+.quiz-progress{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+.qp-dots{display:flex;gap:7px;}
+.qp-dot{width:10px;height:10px;border-radius:50%;background:#ddd;transition:background .3s;}
+.qp-dot.done{background:var(--g);}
+.qp-dot.current{background:var(--or);transform:scale(1.3);}
+.q-card{background:#fff;border-radius:18px;padding:24px 22px;box-shadow:0 2px 12px rgba(0,0,0,.08);}
+.q-num{font-size:.78rem;color:var(--light);font-weight:600;margin-bottom:8px;}
+.q-text{font-size:1.08rem;font-weight:700;line-height:1.6;color:var(--txt);margin-bottom:20px;}
+.q-options{display:flex;flex-direction:column;gap:10px;}
+.q-opt{
+  padding:13px 16px;border:2.5px solid #e0e0e0;border-radius:14px;
+  font-size:.95rem;cursor:pointer;transition:all .2s;background:#fafafa;
+  display:flex;align-items:center;gap:10px;text-align:left;
+}
+.q-opt:hover:not(.answered){border-color:var(--g);background:var(--lg);}
+.q-opt.correct{border-color:#27ae60;background:#e8f5e9;color:#1b5e20;}
+.q-opt.wrong{border-color:var(--red);background:#fdecea;color:#7f0000;}
+.q-opt .opt-label{
+  width:26px;height:26px;border-radius:50%;
+  background:#e0e0e0;display:flex;align-items:center;
+  justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0;
+}
+.q-opt.correct .opt-label{background:#27ae60;color:#fff;}
+.q-opt.wrong .opt-label{background:var(--red);color:#fff;}
+.q-feedback{margin-top:14px;padding:12px 16px;border-radius:12px;font-size:.88rem;line-height:1.5;display:none;}
+.q-feedback.show{display:block;}
+.q-feedback.correct-fb{background:#e8f5e9;border-left:4px solid #27ae60;color:#1b5e20;}
+.q-feedback.wrong-fb{background:#fdecea;border-left:4px solid var(--red);color:#7f0000;}
+.btn-next{
+  margin-top:16px;padding:12px 28px;background:var(--g);color:#fff;
+  border:none;border-radius:12px;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:background .2s,transform .1s;display:none;
+}
+.btn-next.show{display:inline-flex;align-items:center;gap:6px;}
+.btn-next:hover{background:var(--dg);}
+
+/* ── result ── */
+.result-card{
+  background:#fff;border-radius:20px;padding:30px 24px;
+  text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.1);margin-bottom:18px;
+}
+.result-stars{font-size:2.2rem;margin-bottom:10px;}
+.result-score{font-size:2.8rem;font-weight:800;color:var(--dg);margin-bottom:6px;}
+.result-msg{font-size:1rem;color:var(--light);margin-bottom:20px;line-height:1.6;}
+.xp-gained{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#fff8e1,#fff3cd);
+  border:1.5px solid #ffd54f;border-radius:20px;
+  padding:7px 16px;font-size:.9rem;font-weight:700;color:#6d4c1a;
+}
+.review-section{background:var(--lg);border-radius:14px;padding:16px 18px;margin-top:16px;text-align:left;}
+.review-section h4{font-size:.88rem;font-weight:700;color:var(--dg);margin-bottom:10px;}
+.review-item{
+  background:#fff;border-radius:10px;padding:10px 12px;
+  margin-bottom:8px;font-size:.82rem;line-height:1.5;
+  border-left:3px solid var(--or);
+}
+.review-item:last-child{margin-bottom:0;}
+.review-item .ri-q{font-weight:700;color:var(--txt);margin-bottom:4px;}
+.review-item .ri-tip{color:var(--light);}
+.result-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px;}
+.btn-primary{
+  padding:14px 20px;background:linear-gradient(135deg,var(--dg),var(--g));
+  color:#fff;border:none;border-radius:14px;font-size:1rem;font-weight:700;
+  cursor:pointer;transition:transform .15s,box-shadow .15s;
+  box-shadow:0 3px 12px rgba(30,122,58,.3);
+}
+.btn-primary:hover{transform:translateY(-2px);}
+.btn-secondary{
+  padding:13px 20px;background:#f5f5f5;color:var(--txt);
+  border:none;border-radius:14px;font-size:.95rem;font-weight:600;
+  cursor:pointer;transition:background .2s;
+}
+.btn-secondary:hover{background:#e0e0e0;}
+.unlock-banner{
+  background:linear-gradient(135deg,#fff9c4,#fffde7);
+  border:2px solid var(--y);border-radius:14px;padding:14px 18px;
+  margin-top:14px;text-align:center;font-size:.9rem;font-weight:600;color:#5d4037;
+}
+.adv-equation{
+  background:linear-gradient(135deg,#f3e5f5,#e1bee7);
+  border:1.5px solid #ce93d8;border-radius:14px;
+  padding:18px;text-align:center;font-size:.92rem;line-height:2;
+}
+.adv-equation strong{color:#6a1b9a;font-size:1.05rem;}
+
+@media(max-width:560px){
+  .curr-path{grid-template-columns:repeat(2,1fr);gap:12px;}
+  .curr-path::before{display:none;}
+  .sim-controls{grid-template-columns:1fr;}
+  .concept-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ WELCOME ══ -->
+<div id="scr-welcome" class="screen active">
+  <div class="wc-box">
+    <div class="logo">🌿</div>
+    <h1>광합성 탐험대</h1>
+    <p>식물이 스스로 밥을 만드는 신기한 광합성!<br>함께 배워봐요 🚀</p>
+    <input type="text" id="nameInput" placeholder="이름을 입력해주세요" maxlength="10">
+    <button class="btn-start" onclick="startLearning()">탐험 시작하기 🌱</button>
+  </div>
+</div>
+
+<!-- ══ MAP ══ -->
+<div id="scr-map" class="screen">
+  <header class="g-header">
+    <span class="title" id="map-title">광합성 탐험대</span>
+    <div class="xp-chip">⭐ <span id="header-xp">0</span> XP</div>
+  </header>
+  <div class="map-wrap">
+    <div class="student-banner">
+      <div class="avatar" id="map-avatar">🌱</div>
+      <div class="student-info">
+        <div class="sname" id="map-name"></div>
+        <div class="slevel" id="map-level"></div>
+        <div class="xp-bar-wrap"><div class="xp-bar-fill" id="map-xp-fill"></div></div>
+      </div>
+    </div>
+    <div id="weak-remind-area"></div>
+    <div class="map-title">📚 학습 커리큘럼</div>
+    <div class="curr-path" id="curr-path"></div>
+  </div>
+</div>
+
+<!-- ══ UNIT ══ -->
+<div id="scr-unit" class="screen">
+  <header class="g-header">
+    <button class="back-btn" onclick="goMap()">←</button>
+    <span class="title" id="unit-header-title"></span>
+    <div class="xp-chip">⭐ <span id="unit-xp">0</span> XP</div>
+  </header>
+  <div class="unit-wrap">
+    <div id="phase-content"></div>
+    <div id="phase-content-btn" style="text-align:center;margin-top:8px;display:none;">
+      <button class="btn-primary" onclick="startQuiz()" style="min-width:220px;">
+        📝 단원 퀴즈 풀기
+      </button>
+    </div>
+    <div id="phase-quiz" style="display:none;"></div>
+    <div id="phase-result" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+/* ──────────────────────────────────────
+   DATA
+────────────────────────────────────── */
+const UNITS=[
+  {id:0,icon:'🌱',name:'광합성이란?',sub:'광합성의 기본 개념을 배워봐요'},
+  {id:1,icon:'🎬',name:'광합성 과정 영상',sub:'애니메이션으로 과정을 살펴봐요'},
+  {id:2,icon:'🔬',name:'시뮬레이션',sub:'직접 조작하며 실험해봐요'},
+  {id:3,icon:'🌟',name:'심화 탐구',sub:'더 깊이 배워보는 고급 내용'},
+];
+
+const QUIZ_DATA=[
+  [
+    {q:'광합성은 누가 하는 일일까요?',
+     opts:['🐕 강아지','🌿 식물','🐟 물고기','🦅 독수리'],
+     ans:1,topic:'기본',exp:'광합성은 식물이 햇빛을 이용해서 스스로 음식(영양분)을 만드는 과정이에요!'},
+    {q:'광합성에 필요한 재료가 아닌 것은 무엇일까요?',
+     opts:['☀️ 햇빛','💧 물','🪨 돌멩이','💨 이산화탄소'],
+     ans:2,topic:'재료',exp:'광합성에는 햇빛·물·이산화탄소가 필요해요. 돌멩이는 필요 없어요!'},
+    {q:'광합성 결과로 나오는 기체는 무엇일까요?',
+     opts:['이산화탄소(CO₂)','수소(H₂)','산소(O₂)','질소(N₂)'],
+     ans:2,topic:'결과',exp:'광합성을 하면 우리가 숨쉬는 산소(O₂)가 만들어져요! 덕분에 지구에 공기가 있어요.'},
+  ],
+  [
+    {q:'식물의 어느 부분에서 물을 흡수할까요?',
+     opts:['🌸 꽃','🍃 잎','🌿 뿌리','🪵 줄기'],
+     ans:2,topic:'과정',exp:'식물의 뿌리가 땅속의 물을 빨아들여요. 그 물이 줄기를 타고 잎까지 올라가요!'},
+    {q:'이산화탄소는 잎의 어디로 들어올까요?',
+     opts:['꽃잎','기공(작은 구멍)','뿌리털','열매'],
+     ans:1,topic:'구조',exp:'잎에는 눈에 잘 안 보이는 작은 구멍(기공)이 있어요. 여기로 이산화탄소가 들어와요!'},
+    {q:'광합성이 일어나는 정확한 장소는 어디일까요?',
+     opts:['뿌리','줄기','엽록체','꽃'],
+     ans:2,topic:'구조',exp:'잎 세포 안의 엽록체에서 광합성이 일어나요. 엽록체가 초록색이라 잎도 초록색이에요!'},
+  ],
+  [
+    {q:'햇빛을 더 많이 주면 광합성은 어떻게 될까요?',
+     opts:['줄어들어요','늘어나요','변화 없어요','식물이 죽어요'],
+     ans:1,topic:'결과',exp:'햇빛이 많을수록 광합성이 더 활발하게 일어나요. 시뮬레이션에서 직접 확인해 봤죠?'},
+    {q:'물이 없으면 식물은 어떻게 될까요?',
+     opts:['더 잘 자라요','시들어요','꽃이 피어요','변화 없어요'],
+     ans:1,topic:'재료',exp:'물은 광합성의 재료예요. 물이 없으면 광합성을 못 해서 식물이 시들고 말아요!'},
+    {q:'광합성을 가장 잘 하려면 어떻게 해야 할까요?',
+     opts:['어두운 곳에 두기','햇빛·물·CO₂를 모두 주기','물만 주기','햇빛만 주기'],
+     ans:1,topic:'재료',exp:'광합성에는 햇빛·물·이산화탄소 세 가지가 모두 필요해요. 하나라도 부족하면 잘 안 돼요!'},
+  ],
+  [
+    {q:'광합성으로 만들어지는 영양분은 무엇일까요?',
+     opts:['단백질','지방','포도당(glucose)','비타민'],
+     ans:2,topic:'심화',exp:'광합성 결과로 포도당이 만들어져요. 식물은 포도당을 에너지원으로 사용해요!'},
+    {q:'엽록소는 어떤 역할을 할까요?',
+     opts:['물을 흡수해요','햇빛 에너지를 흡수해요','산소를 저장해요','뿌리를 성장시켜요'],
+     ans:1,topic:'심화',exp:'엽록소는 태양 에너지를 흡수하는 초록색 색소예요. 잎이 초록색인 이유가 바로 엽록소 때문이에요!'},
+    {q:'광합성 공식을 완성해봐요! → 물+이산화탄소+햇빛 → ___ + 산소',
+     opts:['이산화탄소','물','포도당','질소'],
+     ans:2,topic:'심화',exp:'물+이산화탄소+햇빛 → 포도당+산소 가 정답이에요. 이게 광합성의 전체 과정이에요!'},
+  ],
+];
+
+const TOPIC_TIPS={
+  '기본':'💡 광합성은 식물이 햇빛으로 스스로 음식을 만드는 과정이에요!',
+  '재료':'💡 재료 3가지: 햇빛 ☀️ + 물 💧 + 이산화탄소 💨',
+  '결과':'💡 결과 2가지: 산소 O₂ 방출 + 포도당(영양분) 생성!',
+  '과정':'💡 뿌리→물 흡수 → 줄기→이동 → 잎(엽록체)→광합성!',
+  '구조':'💡 기공(잎 구멍)으로 CO₂ 들어옴 → 엽록체에서 광합성!',
+  '심화':'💡 엽록소가 빛 흡수 → 포도당(에너지) + 산소 만들어요!',
+};
+
+const LEVELS=[
+  {min:0,  max:29,  name:'🌱 새싹 탐험가',   avatar:'🌱'},
+  {min:30, max:59,  name:'🌿 광합성 학습자',  avatar:'🌿'},
+  {min:60, max:89,  name:'🌳 광합성 탐험가',  avatar:'🌳'},
+  {min:90, max:999, name:'⭐ 광합성 박사',    avatar:'⭐'},
+];
+
+/* ──────────────────────────────────────
+   STATE
+────────────────────────────────────── */
+let ST={
+  name:'',xp:0,
+  units:[
+    {unlocked:true, completed:false,bestScore:null,attempts:0,weakTopics:[]},
+    {unlocked:false,completed:false,bestScore:null,attempts:0,weakTopics:[]},
+    {unlocked:false,completed:false,bestScore:null,attempts:0,weakTopics:[]},
+    {unlocked:false,completed:false,bestScore:null,attempts:0,weakTopics:[]},
+  ],
+};
+let currentUnit=0,quizCurrent=0,quizResults=[];
+let animRAF=null,simRAF=null;
+
+function saveState(){localStorage.setItem('photosyn_st3',JSON.stringify(ST));}
+function loadState(){
+  const s=localStorage.getItem('photosyn_st3');
+  if(s){try{ST=JSON.parse(s);}catch(e){}}
+}
+function getLevel(xp){return LEVELS.find(l=>xp>=l.min&&xp<=l.max)||LEVELS[0];}
+function getLevelPct(xp){const l=getLevel(xp);if(l.max===999)return 100;return Math.round((xp-l.min)/(l.max-l.min)*100);}
+
+/* ──────────────────────────────────────
+   NAVIGATION
+────────────────────────────────────── */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  stopAnimations();
+}
+function stopAnimations(){
+  if(animRAF){cancelAnimationFrame(animRAF);animRAF=null;}
+  if(simRAF){cancelAnimationFrame(simRAF);simRAF=null;}
+}
+
+/* ──────────────────────────────────────
+   WELCOME
+────────────────────────────────────── */
+function startLearning(){
+  const n=document.getElementById('nameInput').value.trim();
+  if(!n){alert('이름을 입력해주세요!');return;}
+  loadState();
+  if(ST.name!==n){
+    ST={name:n,xp:0,units:[
+      {unlocked:true, completed:false,bestScore:null,attempts:0,weakTopics:[]},
+      {unlocked:false,completed:false,bestScore:null,attempts:0,weakTopics:[]},
+      {unlocked:false,completed:false,bestScore:null,attempts:0,weakTopics:[]},
+      {unlocked:false,completed:false,bestScore:null,attempts:0,weakTopics:[]},
+    ]};
+    ST.name=n;
+  }
+  saveState();renderMap();showScreen('scr-map');
+}
+
+/* ──────────────────────────────────────
+   MAP
+────────────────────────────────────── */
+function renderMap(){
+  document.getElementById('map-title').textContent=ST.name+'의 탐험대';
+  document.getElementById('header-xp').textContent=ST.xp;
+  const lv=getLevel(ST.xp);
+  document.getElementById('map-avatar').textContent=lv.avatar;
+  document.getElementById('map-name').textContent=ST.name+' 탐험대원';
+  document.getElementById('map-level').textContent=lv.name+' · '+ST.xp+' XP';
+  document.getElementById('map-xp-fill').style.width=getLevelPct(ST.xp)+'%';
+  document.getElementById('unit-xp').textContent=ST.xp;
+
+  const allWeak=[...new Set(ST.units.flatMap(u=>u.weakTopics))];
+  const ra=document.getElementById('weak-remind-area');
+  if(allWeak.length){
+    ra.innerHTML=`<div class="weak-remind">
+      <span class="wr-icon">💪</span>
+      <div><strong>다시 확인해봐요!</strong>
+      ${allWeak.map(t=>`<span style="color:var(--or);font-weight:600;"> #${t}</span>`).join('')} 개념을 복습하면 완벽해요!<br>
+      <span style="font-size:.8rem;">${allWeak.map(t=>TOPIC_TIPS[t]||'').filter(Boolean).join(' ')}</span></div>
+    </div>`;
+  } else {ra.innerHTML='';}
+
+  document.getElementById('curr-path').innerHTML=UNITS.map((u,i)=>{
+    const s=ST.units[i];
+    const stars=s.bestScore===null?'':(s.bestScore>=100?'⭐⭐⭐':s.bestScore>=67?'⭐⭐':'⭐');
+    const cls=!s.unlocked?'locked':s.completed?'completed':'unlocked';
+    const lock=!s.unlocked?'<div class="lock-badge">🔒</div>':'';
+    return `<div class="unit-node ${cls}" onclick="enterUnit(${i})">
+      <div class="unit-icon-wrap">${u.icon}${lock}</div>
+      <div class="unit-node-name">${u.name}</div>
+      <div class="stars">${stars}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ──────────────────────────────────────
+   ENTER UNIT
+────────────────────────────────────── */
+function enterUnit(id){
+  if(!ST.units[id].unlocked){alert('이전 단원을 먼저 완료해야 열려요! 🔒');return;}
+  currentUnit=id;
+  document.getElementById('unit-header-title').textContent=UNITS[id].icon+' '+UNITS[id].name;
+  document.getElementById('unit-xp').textContent=ST.xp;
+  document.getElementById('phase-quiz').style.display='none';
+  document.getElementById('phase-result').style.display='none';
+  document.getElementById('phase-content-btn').style.display='none';
+  document.getElementById('phase-content').style.display='block';
+  renderUnitContent(id);
+  showScreen('scr-unit');
+}
+function goMap(){stopAnimations();renderMap();showScreen('scr-map');}
+
+/* ──────────────────────────────────────
+   UNIT CONTENT
+────────────────────────────────────── */
+function renderUnitContent(id){
+  const el=document.getElementById('phase-content');
+  const btn=document.getElementById('phase-content-btn');
+  const s=ST.units[id];
+  let weakHint='';
+  if(s.weakTopics.length){
+    weakHint=`<div class="weak-remind" style="margin-bottom:16px;">
+      <span class="wr-icon">💡</span>
+      <div>지난번에 <strong>${s.weakTopics.join(', ')}</strong> 개념이 어려웠어요. 이번엔 집중해봐요!<br>
+      <span style="font-size:.8rem;">${s.weakTopics.map(t=>TOPIC_TIPS[t]||'').filter(Boolean).join('<br>')}</span></div>
+    </div>`;
+  }
+  const contents=[c0,c1,c2,c3];
+  el.innerHTML=weakHint+contents[id]();
+  btn.style.display='block';
+  if(id===1) initAnim();
+  if(id===2) initSim();
+}
+
+function c0(){return `
+<div class="unit-header">
+  <div class="u-icon">🌱</div>
+  <div class="u-info"><h2>광합성이란 무엇일까요?</h2><p>식물이 스스로 음식을 만드는 신기한 과정!</p></div>
+  <div class="u-step">1단계 · 개념</div>
+</div>
+<div class="card">
+  <span class="section-badge">📖 핵심 개념</span>
+  <p style="font-size:.92rem;line-height:1.8;color:#555;">
+    <strong style="color:var(--dg);">광합성(光合成)</strong>은 식물이 <span style="color:#e67e22;font-weight:700;">햇빛</span>의 에너지를 이용해서
+    <span style="color:#3498db;font-weight:700;">물(H₂O)</span>과 <span style="color:#8e44ad;font-weight:700;">이산화탄소(CO₂)</span>로
+    스스로 <strong>영양분(포도당)</strong>을 만드는 과정이에요! 🌿
+  </p>
+</div>
+<div class="card">
+  <span class="section-badge">🧪 광합성의 재료 3가지</span>
+  <div class="concept-grid">
+    <div class="concept-item" style="background:linear-gradient(135deg,#fff8e1,#fffde7);border-color:#fdd835;">
+      <div class="ci-icon">☀️</div><div class="ci-title">햇빛</div>
+      <div class="ci-desc">광합성의 에너지원이에요. 햇빛이 없으면 광합성이 안 돼요!</div>
+    </div>
+    <div class="concept-item" style="background:linear-gradient(135deg,#e3f2fd,#bbdefb);border-color:#90caf9;">
+      <div class="ci-icon">💧</div><div class="ci-title">물 (H₂O)</div>
+      <div class="ci-desc">뿌리에서 흡수해서 잎까지 올라와요.</div>
+    </div>
+    <div class="concept-item" style="background:linear-gradient(135deg,#f3e5f5,#e1bee7);border-color:#ce93d8;">
+      <div class="ci-icon">💨</div><div class="ci-title">이산화탄소 (CO₂)</div>
+      <div class="ci-desc">잎의 기공(작은 구멍)으로 공기 중에서 들어와요.</div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <span class="section-badge">🎁 광합성의 결과</span>
+  <div class="concept-grid">
+    <div class="concept-item" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-color:#a5d6a7;">
+      <div class="ci-icon">🍬</div><div class="ci-title">포도당 (영양분)</div>
+      <div class="ci-desc">식물의 먹이예요. 이걸로 자라고 열매도 맺어요!</div>
+    </div>
+    <div class="concept-item" style="background:linear-gradient(135deg,#e0f7fa,#b2ebf2);border-color:#80deea;">
+      <div class="ci-icon">🌬️</div><div class="ci-title">산소 (O₂)</div>
+      <div class="ci-desc">우리가 숨쉬는 공기! 식물 덕분에 지구에 산소가 있어요.</div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <span class="section-badge">📐 광합성 공식</span>
+  <div class="formula-box">
+    <div class="formula">
+      💧 물 + 💨 이산화탄소 + ☀️ 햇빛<br>
+      <span>↓</span><br>
+      🍬 포도당 + 🌬️ 산소
+    </div>
+  </div>
+</div>`;}
+
+function c1(){return `
+<div class="unit-header">
+  <div class="u-icon">🎬</div>
+  <div class="u-info"><h2>광합성 과정 애니메이션</h2><p>단계별 애니메이션으로 광합성 과정을 살펴봐요!</p></div>
+  <div class="u-step">2단계 · 영상</div>
+</div>
+<div class="card">
+  <span class="section-badge">🎬 광합성 과정 영상</span>
+  <p style="font-size:.88rem;color:#555;margin-bottom:14px;">▶ 재생 버튼을 눌러서 광합성 과정을 단계별로 살펴봐요!</p>
+  <div class="anim-player">
+    <canvas id="animCanvas"></canvas>
+    <div class="subtitle-box" id="subtitleBox"></div>
+    <div class="scene-badge" id="sceneBadge">1 / 6</div>
+    <div class="anim-controls">
+      <div class="progress-wrap" id="progressWrap"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="ctrl-row">
+        <button class="ctrl-btn" id="playBtn">▶</button>
+        <button class="ctrl-btn" id="replayBtn">↺</button>
+        <span class="time-label" id="timeLabel">0s / 28s</span>
+        <div class="scene-dots" id="sceneDots"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <span class="section-badge">📋 장면 정리</span>
+  <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:.88rem;">
+    <li style="padding:9px 12px;background:#fff8e1;border-radius:10px;border-left:3px solid #fdd835;"><strong>장면 1.</strong> ☀️ 햇빛이 잎에 닿아요</li>
+    <li style="padding:9px 12px;background:#e3f2fd;border-radius:10px;border-left:3px solid #90caf9;"><strong>장면 2.</strong> 💧 뿌리가 물을 흡수해요</li>
+    <li style="padding:9px 12px;background:#f3e5f5;border-radius:10px;border-left:3px solid #ce93d8;"><strong>장면 3.</strong> 💨 기공으로 이산화탄소가 들어와요</li>
+    <li style="padding:9px 12px;background:#e8f5e9;border-radius:10px;border-left:3px solid #a5d6a7;"><strong>장면 4.</strong> 🌿 엽록체에서 광합성이 시작돼요</li>
+    <li style="padding:9px 12px;background:#e0f7fa;border-radius:10px;border-left:3px solid #80deea;"><strong>장면 5.</strong> 🌬️ 산소가 방출돼요</li>
+    <li style="padding:9px 12px;background:#fce4ec;border-radius:10px;border-left:3px solid #f48fb1;"><strong>장면 6.</strong> 🎉 식물이 쑥쑥 자라요</li>
+  </ul>
+</div>`;}
+
+function c2(){return `
+<div class="unit-header">
+  <div class="u-icon">🔬</div>
+  <div class="u-info"><h2>광합성 시뮬레이션</h2><p>슬라이더를 조작해서 직접 실험해봐요!</p></div>
+  <div class="u-step">3단계 · 실험</div>
+</div>
+<div class="card">
+  <span class="section-badge">🎮 직접 실험하기</span>
+  <div class="sim-scene"><canvas id="sim-canvas"></canvas></div>
+  <div class="sim-controls">
+    <div class="sim-ctrl">
+      <label>☀️ 햇빛</label>
+      <input type="range" id="sl-sun" min="0" max="100" value="60" oninput="updateSim()">
+      <div class="val" id="vl-sun">60%</div>
+    </div>
+    <div class="sim-ctrl">
+      <label>💧 물</label>
+      <input type="range" id="sl-water" min="0" max="100" value="60" oninput="updateSim()">
+      <div class="val" id="vl-water">60%</div>
+    </div>
+    <div class="sim-ctrl">
+      <label>💨 이산화탄소</label>
+      <input type="range" id="sl-co2" min="0" max="100" value="60" oninput="updateSim()">
+      <div class="val" id="vl-co2">60%</div>
+    </div>
+  </div>
+  <div class="sim-output">
+    <div class="sim-out-item">
+      <div class="soi-label">광합성 속도</div>
+      <div class="soi-val" id="so-rate">-</div>
+      <div class="soi-bar"><div class="soi-bar-fill" id="sb-rate" style="width:0%"></div></div>
+    </div>
+    <div class="sim-out-item">
+      <div class="soi-label">산소 생산량</div>
+      <div class="soi-val" id="so-o2">-</div>
+      <div class="soi-bar"><div class="soi-bar-fill" id="sb-o2" style="width:0%;background:#5ab4e8"></div></div>
+    </div>
+    <div class="sim-out-item">
+      <div class="soi-label">식물 건강도</div>
+      <div class="soi-val" id="so-health">-</div>
+      <div class="soi-bar"><div class="soi-bar-fill" id="sb-health" style="width:0%;background:var(--red)"></div></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <span class="section-badge">🔍 관찰 포인트</span>
+  <ul class="fact-list" style="font-size:.88rem;">
+    <li>☀️ 햇빛 슬라이더를 0으로 낮추면 광합성이 <strong>완전히 멈춰요!</strong></li>
+    <li>💧 물이 부족하면 잎이 <strong>노랗게 시들어요.</strong></li>
+    <li>🌿 세 가지 재료가 모두 충분할 때 광합성이 <strong>가장 활발해요!</strong></li>
+  </ul>
+</div>`;}
+
+function c3(){return `
+<div class="unit-header">
+  <div class="u-icon">🌟</div>
+  <div class="u-info"><h2>심화 탐구</h2><p>광합성의 더 깊은 비밀을 알아봐요!</p></div>
+  <div class="u-step">4단계 · 심화</div>
+</div>
+<div class="card">
+  <span class="section-badge">🔬 엽록체와 엽록소</span>
+  <div class="concept-grid">
+    <div class="concept-item" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-color:#a5d6a7;">
+      <div class="ci-icon">🟢</div><div class="ci-title">엽록체</div>
+      <div class="ci-desc">잎 세포 안에 있는 초록색 알갱이예요. 광합성이 여기서 일어나요!</div>
+    </div>
+    <div class="concept-item" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-color:#a5d6a7;">
+      <div class="ci-icon">🌈</div><div class="ci-title">엽록소</div>
+      <div class="ci-desc">햇빛 에너지를 흡수하는 초록색 색소예요. 잎이 초록색인 이유!</div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <span class="section-badge">📐 광합성 화학 공식</span>
+  <div class="adv-equation">
+    <strong>6CO₂ + 6H₂O + 빛에너지 → C₆H₁₂O₆ + 6O₂</strong><br>
+    <span style="font-size:.82rem;color:#666;margin-top:6px;display:block;">이산화탄소 6개 + 물 6개 + 빛 → 포도당 1개 + 산소 6개</span>
+  </div>
+</div>
+<div class="card">
+  <span class="section-badge">💡 신기한 광합성 사실</span>
+  <ul class="fact-list">
+    <li><strong>지구의 산소</strong>는 대부분 식물과 바다의 조류(algae)가 광합성을 해서 만들어요!</li>
+    <li><strong>가을에 잎이 빨개지는 이유</strong>: 엽록소가 분해되면 숨어있던 빨간·노란 색소가 드러나요.</li>
+    <li><strong>깊은 바다 속</strong>에는 햇빛이 없어서 광합성을 하는 식물이 살 수 없어요.</li>
+    <li><strong>선인장</strong>은 물이 매우 적어도 특수한 광합성 방법(CAM)으로 살아요!</li>
+  </ul>
+</div>`;}
+
+/* ──────────────────────────────────────
+   QUIZ
+────────────────────────────────────── */
+function startQuiz(){
+  document.getElementById('phase-content').style.display='none';
+  document.getElementById('phase-content-btn').style.display='none';
+  document.getElementById('phase-result').style.display='none';
+  document.getElementById('phase-quiz').style.display='block';
+  quizResults=[];quizCurrent=0;renderQuestion();
+}
+function renderQuestion(){
+  const qs=QUIZ_DATA[currentUnit],q=qs[quizCurrent],total=qs.length;
+  const labels=['A','B','C','D'];
+  const dots=Array.from({length:total},(_,i)=>`<div class="qp-dot ${i<quizCurrent?'done':i===quizCurrent?'current':''}"></div>`).join('');
+  document.getElementById('phase-quiz').innerHTML=`
+  <div class="quiz-progress">
+    <div class="qp-dots">${dots}</div>
+    <span style="font-size:.8rem;color:var(--light);margin-left:4px;">${quizCurrent+1} / ${total}</span>
+  </div>
+  <div class="q-card">
+    <div class="q-num">문제 ${quizCurrent+1}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="q-options" id="q-opts">
+      ${q.opts.map((o,i)=>`
+        <button class="q-opt" onclick="selectAnswer(${i})" data-idx="${i}">
+          <span class="opt-label">${labels[i]}</span>${o}
+        </button>`).join('')}
+    </div>
+    <div class="q-feedback" id="q-feedback"></div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+      ${quizCurrent<total-1?'다음 문제 →':'결과 보기 🎉'}
+    </button>
+  </div>`;
+}
+function selectAnswer(idx){
+  const q=QUIZ_DATA[currentUnit][quizCurrent];
+  const opts=document.querySelectorAll('.q-opt');
+  opts.forEach(o=>{o.classList.add('answered');o.style.pointerEvents='none';});
+  const correct=idx===q.ans;
+  opts[idx].classList.add(correct?'correct':'wrong');
+  if(!correct)opts[q.ans].classList.add('correct');
+  opts[q.ans].querySelector('.opt-label').textContent='✓';
+  if(!correct)opts[idx].querySelector('.opt-label').textContent='✗';
+  const fb=document.getElementById('q-feedback');
+  fb.className='q-feedback show '+(correct?'correct-fb':'wrong-fb');
+  fb.textContent=correct?'✅ 정답이에요! '+q.exp:'❌ '+q.exp;
+  quizResults.push({correct,topic:q.topic,q:q.q,correctOpt:q.opts[q.ans]});
+  document.getElementById('btn-next').classList.add('show');
+}
+function nextQuestion(){
+  quizCurrent++;
+  if(quizCurrent<QUIZ_DATA[currentUnit].length)renderQuestion();
+  else showResult();
+}
+
+/* ──────────────────────────────────────
+   RESULT + ADAPTIVE LOGIC
+────────────────────────────────────── */
+function showResult(){
+  document.getElementById('phase-quiz').style.display='none';
+  document.getElementById('phase-result').style.display='block';
+
+  const total=quizResults.length;
+  const correct=quizResults.filter(r=>r.correct).length;
+  const pct=Math.round(correct/total*100);
+  const wrong=quizResults.filter(r=>!r.correct);
+  const weakTopics=[...new Set(wrong.map(r=>r.topic))];
+
+  const us=ST.units[currentUnit];
+  us.attempts++;
+  us.bestScore=us.bestScore===null?pct:Math.max(us.bestScore,pct);
+  us.weakTopics=[...new Set([...us.weakTopics,...weakTopics])];
+
+  let xpGained=pct>=100?30:pct>=67?20:pct>=33?10:5;
+  let unlocked=false;
+
+  if(pct>=67||us.attempts>=2){
+    us.completed=true;
+    if(currentUnit+1<UNITS.length&&!ST.units[currentUnit+1].unlocked){
+      ST.units[currentUnit+1].unlocked=true;unlocked=true;
+    }
+    if(pct===100)us.weakTopics=[];
+  }
+
+  ST.xp+=xpGained;saveState();
+
+  const stars=pct>=100?'⭐⭐⭐':pct>=67?'⭐⭐':pct>=33?'⭐':'😢';
+  let msg='',msgColor='var(--dg)';
+  if(pct>=100){msg='완벽해요! 모든 문제를 맞혔어요! 대단해요! 🎉';}
+  else if(pct>=67){msg='잘 했어요! 조금만 더 연습하면 완벽해질 거예요! 👏';}
+  else if(pct>=33){msg='괜찮아요! 다시 한번 복습하고 도전해봐요! 💪';msgColor='var(--or)';}
+  else{msg='어려웠죠? 같이 복습하고 다시 도전해봐요! 📚';msgColor='var(--red)';}
+
+  // 맞춤형 복습 섹션
+  let reviewHtml='';
+  if(wrong.length){
+    reviewHtml=`<div class="review-section">
+      <h4>🔍 이 부분을 다시 확인해봐요!</h4>
+      ${wrong.map(r=>`
+        <div class="review-item">
+          <div class="ri-q">Q. ${r.q}</div>
+          <div class="ri-tip">✅ 정답: <strong>${r.correctOpt}</strong></div>
+          <div class="ri-tip" style="margin-top:4px;">${TOPIC_TIPS[r.topic]||''}</div>
+        </div>`).join('')}
+    </div>`;
+  }
+
+  const unlockHtml=unlocked&&currentUnit+1<UNITS.length?`
+    <div class="unlock-banner">🎉 <strong>${UNITS[currentUnit+1].icon} ${UNITS[currentUnit+1].name}</strong> 단원이 열렸어요!</div>`:'';
+
+  const canRetry=pct<100&&us.attempts<3;
+  const btnRetry=canRetry?`<button class="btn-secondary" onclick="enterUnit(${currentUnit})">🔄 이 단원 다시 보기</button>`:'';
+  const btnRetryQ=canRetry?`<button class="btn-secondary" onclick="startQuiz()">📝 퀴즈 다시 도전</button>`:'';
+  const hasNext=unlocked||(ST.units[currentUnit].completed&&currentUnit+1<UNITS.length&&ST.units[currentUnit+1].unlocked);
+  const btnNext=hasNext?
+    (currentUnit+1<UNITS.length?`<button class="btn-primary" onclick="enterUnit(${currentUnit+1})">다음 단원 ${UNITS[currentUnit+1].icon} →</button>`:
+    `<button class="btn-primary" onclick="goMap()">🗺️ 커리큘럼 지도로</button>`):
+    `<button class="btn-primary" onclick="goMap()">🗺️ 커리큘럼 지도로</button>`;
+
+  document.getElementById('phase-result').innerHTML=`
+  <div class="result-card">
+    <div class="result-stars">${stars}</div>
+    <div class="result-score">${correct} / ${total}</div>
+    <div class="result-msg" style="color:${msgColor};">${msg}</div>
+    <div class="xp-gained">⭐ +${xpGained} XP 획득!</div>
+    ${reviewHtml}${unlockHtml}
+    <div class="result-actions">${btnNext}${btnRetryQ}${btnRetry}</div>
+  </div>`;
+}
+
+/* ──────────────────────────────────────
+   ANIMATION ENGINE
+────────────────────────────────────── */
+function initAnim(){
+  const AC=document.getElementById('animCanvas');if(!AC)return;
+  const ax=AC.getContext('2d');
+  const playBtn=document.getElementById('playBtn');
+  const replayBtn=document.getElementById('replayBtn');
+  const progFill=document.getElementById('progressFill');
+  const progWrap=document.getElementById('progressWrap');
+  const timeLabel=document.getElementById('timeLabel');
+  const subtitleEl=document.getElementById('subtitleBox');
+  const badgeEl=document.getElementById('sceneBadge');
+  const dotsEl=document.getElementById('sceneDots');
+
+  const SCENES=[
+    {dur:4,title:'☀️ 햇빛이 잎에 닿아요',sub:'태양에서 나온 빛이 식물의 잎에 닿아요!'},
+    {dur:4,title:'💧 뿌리가 물을 흡수해요',sub:'뿌리에서 물을 빨아들여 잎까지 올려 보내요.'},
+    {dur:4,title:'💨 이산화탄소가 들어와요',sub:'잎의 작은 구멍(기공)으로 공기가 들어와요.'},
+    {dur:5,title:'🌿 엽록체에서 광합성 시작!',sub:'세 가지가 합쳐져 엽록체에서 광합성이 일어나요!'},
+    {dur:5,title:'🌬️ 산소가 나와요',sub:'광합성 결과로 산소가 나와요. 우리가 숨쉬는 공기예요!'},
+    {dur:6,title:'🎉 식물이 쑥쑥 자라요!',sub:'만들어진 영양분(포도당)으로 식물이 튼튼하게 자라요!'},
+  ];
+  const TOTAL=SCENES.reduce((s,sc)=>s+sc.dur,0);
+  SCENES.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='scene-dot'+(i===0?' active':'');
+    d.addEventListener('click',()=>{seekToScene(i);});
+    dotsEl.appendChild(d);
+  });
+
+  let elapsed=0,playing=false,lastTs=null;
+  let sunBeams=[],waterDrops=[],co2Mols=[],chloros=[],oxyBubs=[],starParts=[];
+
+  function resetObjs(){
+    sunBeams=Array.from({length:12},(_,i)=>({angle:i*(Math.PI*2/12),prog:Math.random(),speed:.006+Math.random()*.004}));
+    waterDrops=Array.from({length:8},()=>({x:.5+(Math.random()-.5)*.06,y:.98+Math.random()*.04,speed:.006+Math.random()*.004,size:4+Math.random()*4}));
+    co2Mols=Array.from({length:6},()=>({x:Math.random()>.5?-.04:1.04,y:.35+Math.random()*.25,vx:(Math.random()>.5?1:-1)*(.005+Math.random()*.005)}));
+    chloros=Array.from({length:5},(_,i)=>({x:.38+i*.05,y:.4+Math.sin(i)*.05,pulse:Math.random()*Math.PI*2}));
+    oxyBubs=Array.from({length:10},()=>newOB());
+    starParts=Array.from({length:22},()=>newStar());
+  }
+  function newOB(){return{x:.45+Math.random()*.1,y:.42,vy:-(0.005+Math.random()*.007),r:3+Math.random()*5,alpha:1};}
+  function newStar(){return{x:Math.random(),y:Math.random()*.7,vx:(Math.random()-.5)*.012,vy:-(0.008+Math.random()*.01),r:4+Math.random()*6,hue:Math.floor(Math.random()*360),alpha:1};}
+  resetObjs();
+
+  function sceneInfo(t){
+    let acc=0;
+    for(let i=0;i<SCENES.length;i++){if(t<acc+SCENES[i].dur)return{idx:i,local:(t-acc)/SCENES[i].dur};acc+=SCENES[i].dur;}
+    return{idx:SCENES.length-1,local:1};
+  }
+  function seekToScene(i){let t=0;for(let j=0;j<i;j++)t+=SCENES[j].dur;elapsed=t;resetObjs();if(!playing){drawFrame(0);updateHUD();}}
+  function resizeAC(){AC.width=AC.offsetWidth;AC.height=AC.offsetWidth*(9/16);}
+  resizeAC();
+  window.addEventListener('resize',()=>{resizeAC();drawFrame(0);});
+  const W=()=>AC.width,H=()=>AC.height;
+  const px=f=>f*W(),py=f=>f*H();
+  function lerp(a,b,t){return a+(b-a)*Math.min(Math.max(t,0),1);}
+  function eio(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+
+  function drawBase(sky,green){
+    const w=W(),h=H();
+    const sg=ax.createLinearGradient(0,0,0,h*.72);
+    sg.addColorStop(0,`hsl(200,65%,${sky}%)`);sg.addColorStop(1,`hsl(195,55%,${sky+14}%)`);
+    ax.fillStyle=sg;ax.fillRect(0,0,w,h*.72);
+    const gg=ax.createLinearGradient(0,h*.72,0,h);
+    gg.addColorStop(0,'#5a3a18');gg.addColorStop(1,'#3a2010');
+    ax.fillStyle=gg;ax.fillRect(0,h*.72,w,h*.28);
+    ax.fillStyle='#2e8a45';ax.beginPath();ax.ellipse(w*.5,h*.72,w*.5,h*.03,0,0,Math.PI*2);ax.fill();
+    ax.strokeStyle=`hsl(130,50%,${green}%)`;ax.lineWidth=w*.018;
+    ax.beginPath();ax.moveTo(w*.5,h*.72);ax.quadraticCurveTo(w*.52,h*.55,w*.5,h*.22);ax.stroke();
+    drawLeaf(w*.5,h*.5,-Math.PI/3.2,w*.18,green);
+    drawLeaf(w*.5,h*.42,Math.PI/3,w*.20,green);
+    drawLeaf(w*.5,h*.34,-Math.PI/4,w*.14,green);
+  }
+  function drawLeaf(x,y,ang,size,g){
+    ax.save();ax.translate(x,y);ax.rotate(ang);
+    const gl=ax.createRadialGradient(size*.3,0,0,size*.3,0,size*.8);
+    gl.addColorStop(0,`hsl(130,60%,${g+8}%)`);gl.addColorStop(1,`hsl(130,50%,${g-5}%)`);
+    ax.fillStyle=gl;ax.beginPath();ax.moveTo(0,0);
+    ax.bezierCurveTo(size*.3,-size*.45,size*.9,-size*.38,size,0);
+    ax.bezierCurveTo(size*.9,size*.38,size*.3,size*.45,0,0);
+    ax.fill();ax.restore();
+  }
+  function drawArrow(x1,y1,x2,y2,color,lw){
+    const ang=Math.atan2(y2-y1,x2-x1),hs=lw*1.8;
+    ax.save();ax.strokeStyle=color;ax.lineWidth=lw;ax.setLineDash([lw*3,lw*2]);
+    ax.beginPath();ax.moveTo(x1,y1);ax.lineTo(x2,y2);ax.stroke();ax.setLineDash([]);
+    ax.fillStyle=color;ax.beginPath();ax.moveTo(x2,y2);
+    ax.lineTo(x2-hs*Math.cos(ang-Math.PI/6),y2-hs*Math.sin(ang-Math.PI/6));
+    ax.lineTo(x2-hs*Math.cos(ang+Math.PI/6),y2-hs*Math.sin(ang+Math.PI/6));
+    ax.closePath();ax.fill();ax.restore();
+  }
+  function drawLabel(x,y,text,color){
+    ax.save();ax.font=`bold ${W()*.024}px sans-serif`;ax.fillStyle=color;
+    ax.textAlign='center';ax.textBaseline='middle';ax.shadowColor='rgba(0,0,0,.3)';ax.shadowBlur=6;
+    ax.fillText(text,x,y);ax.restore();
+  }
+
+  function drawScene(idx,loc){
+    const e=eio(loc),w=W(),h=H();
+    if(idx===0){
+      drawBase(lerp(40,65,e),lerp(28,40,e));
+      const sr=lerp(w*.04,w*.1,e),sx=w*.8,sy=h*.14;
+      const gl=ax.createRadialGradient(sx,sy,0,sx,sy,sr*3);
+      gl.addColorStop(0,`rgba(255,240,80,${.5*e})`);gl.addColorStop(1,'rgba(255,240,80,0)');
+      ax.fillStyle=gl;ax.beginPath();ax.arc(sx,sy,sr*3,0,Math.PI*2);ax.fill();
+      ax.fillStyle='#FFE135';ax.beginPath();ax.arc(sx,sy,sr,0,Math.PI*2);ax.fill();
+      sunBeams.forEach(b=>{
+        b.prog=(b.prog+b.speed)%1;
+        const dist=lerp(sr*1.5,sr*3.5,b.prog);
+        ax.save();ax.globalAlpha=(1-b.prog)*e*.7;ax.strokeStyle='#FFE135';ax.lineWidth=2;
+        ax.beginPath();ax.moveTo(sx+Math.cos(b.angle)*sr,sy+Math.sin(b.angle)*sr);
+        ax.lineTo(sx+Math.cos(b.angle)*dist,sy+Math.sin(b.angle)*dist);ax.stroke();ax.restore();
+      });
+      if(e>.3){const a=(e-.3)/.7;[[.46,.46],[.52,.38],[.49,.31]].forEach(([lx,ly])=>drawArrow(w*.8,h*.15,px(lx),py(ly),`rgba(255,230,30,${a*.8})`,w*.012));}
+    } else if(idx===1){
+      drawBase(60,38);
+      waterDrops.forEach(d=>{
+        d.y-=d.speed*(e+.3);if(d.y<.18)d.y=.98;
+        ax.save();ax.globalAlpha=e;ax.fillStyle='#5ab4e8';
+        ax.beginPath();ax.arc(px(d.x),py(d.y),d.size*(w/600),0,Math.PI*2);ax.fill();
+        ax.fillStyle='rgba(255,255,255,.5)';ax.beginPath();ax.arc(px(d.x)-d.size*.3*(w/600),py(d.y)-d.size*.3*(w/600),d.size*.35*(w/600),0,Math.PI*2);ax.fill();
+        ax.restore();
+      });
+      ax.save();ax.globalAlpha=e*.7;ax.strokeStyle='#6b4020';ax.lineWidth=w*.007;
+      [-.12,-.06,0,.06,.12].forEach((ox,i)=>{ax.beginPath();ax.moveTo(w*.5+ox*w,h*.72);ax.quadraticCurveTo(w*(.5+ox*.5+.04*(i%2-.5)),h*.84,w*(.5+ox*1.2),h*.93);ax.stroke();});
+      ax.restore();
+      if(e>.5)drawLabel(w*.5,h*.88,'💧 물 흡수!',`rgba(90,180,232,${(e-.5)/.5})`);
+    } else if(idx===2){
+      drawBase(62,40);
+      co2Mols.forEach(m=>{
+        m.x+=m.vx;if(m.x>.52&&m.x<.58){m.vx=0;}
+        if(m.x<-.1||m.x>1.1)Object.assign(m,{x:m.vx>0?-.04:1.04,y:.35+Math.random()*.25});
+        ax.save();ax.globalAlpha=e;
+        const mx=px(m.x),my=py(m.y);
+        ax.fillStyle='#b07cde';ax.beginPath();ax.arc(mx,my,w*.013,0,Math.PI*2);ax.fill();
+        ax.fillStyle='white';ax.font=`bold ${w*.014}px sans-serif`;ax.textAlign='center';ax.textBaseline='middle';ax.fillText('C',mx,my);
+        ax.fillStyle='#e87c7c';ax.beginPath();ax.arc(mx-w*.022,my,w*.01,0,Math.PI*2);ax.fill();
+        ax.fillStyle='white';ax.font=`bold ${w*.011}px sans-serif`;ax.fillText('O',mx-w*.022,my);
+        ax.beginPath();ax.arc(mx+w*.022,my,w*.01,0,Math.PI*2);ax.fill();ax.fillText('O',mx+w*.022,my);
+        ax.restore();
+      });
+      if(e>.4){const al=(e-.4)/.6;
+        ax.save();ax.globalAlpha=al;ax.strokeStyle='#b07cde';ax.lineWidth=w*.012;
+        [[.46,.43],[.52,.39]].forEach(([lx,ly])=>{ax.beginPath();ax.ellipse(px(lx),py(ly),w*.012,w*.005,Math.PI/6,0,Math.PI*2);ax.stroke();});
+        ax.restore();drawLabel(w*.5,h*.75,'🌿 기공으로 들어와요!',`rgba(176,124,222,${al})`);
+      }
+    } else if(idx===3){
+      drawBase(65,42);
+      chloros.forEach(c=>{
+        c.pulse+=.08;const gw=(.5+Math.sin(c.pulse)*.5)*e;
+        const cx=px(c.x),cy=py(c.y);
+        const gr=ax.createRadialGradient(cx,cy,0,cx,cy,w*.06);
+        gr.addColorStop(0,`rgba(80,220,100,${gw*.7})`);gr.addColorStop(1,'rgba(80,220,100,0)');
+        ax.fillStyle=gr;ax.beginPath();ax.arc(cx,cy,w*.06,0,Math.PI*2);ax.fill();
+        ax.fillStyle=`rgba(50,180,80,${.6+gw*.4})`;ax.beginPath();ax.ellipse(cx,cy,w*.022,w*.014,Math.PI/5,0,Math.PI*2);ax.fill();
+      });
+      if(e>.35){const al=(e-.35)/.65;
+        [['☀️',w*.78,h*.14],['💧',w*.2,h*.5],['💨',w*.15,h*.3]].forEach(([em,fx,fy])=>{
+          ax.save();ax.globalAlpha=al*.7;ax.strokeStyle='rgba(80,220,100,.6)';ax.lineWidth=w*.005;
+          ax.setLineDash([w*.015,w*.01]);ax.beginPath();ax.moveTo(fx,fy);ax.lineTo(w*.5,h*.4);ax.stroke();ax.setLineDash([]);ax.restore();
+          ax.globalAlpha=al;ax.font=`${w*.032}px serif`;ax.textAlign='center';ax.textBaseline='middle';ax.fillText(em,fx,fy);ax.globalAlpha=1;
+        });
+      }
+      if(e>.6)drawLabel(w*.5,h*.75,'⚡ 엽록체에서 에너지 변환 중!',`rgba(80,200,80,${(e-.6)/.4})`);
+    } else if(idx===4){
+      drawBase(65,44);
+      oxyBubs.forEach(b=>{
+        b.y+=b.vy;b.alpha-=.005;b.x+=Math.sin(b.y*60)*.001;
+        if(b.alpha<=0||b.y<-.05)Object.assign(b,newOB());
+        ax.save();ax.globalAlpha=b.alpha*e;
+        const bg=ax.createRadialGradient(px(b.x)-b.r*.3,py(b.y)-b.r*.3,0,px(b.x),py(b.y),b.r*(w/600)*2);
+        bg.addColorStop(0,'rgba(255,255,255,.9)');bg.addColorStop(.5,'rgba(160,230,255,.5)');bg.addColorStop(1,'rgba(80,180,255,.1)');
+        ax.fillStyle=bg;ax.beginPath();ax.arc(px(b.x),py(b.y),b.r*(w/600)*2,0,Math.PI*2);ax.fill();ax.restore();
+      });
+      if(e>.3){const al=(e-.3)/.7;
+        [[.38,.1],[.55,.06],[.46,.15]].forEach(([lx,ly],i)=>{
+          const t2=Math.max(0,al-i*.2);if(t2<=0)return;
+          ax.save();ax.globalAlpha=t2;ax.font=`bold ${w*.025}px sans-serif`;ax.fillStyle='#5ab4e8';ax.textAlign='center';ax.fillText('O₂',px(lx),py(ly));ax.restore();
+        });
+        drawLabel(w*.5,h*.78,'🌬️ 산소(O₂)가 방출돼요!',`rgba(80,180,255,${al})`);
+      }
+    } else if(idx===5){
+      drawBase(lerp(62,72,e),lerp(38,50,e));
+      if(e>.35){const fe=(e-.35)/.65,fx=w*.5,fy=h*.18;
+        ['#FF6B9D','#FF8C00','#FFD700','#FF6B6B','#cc77ff'].forEach((c,i)=>{
+          const ang=(i/5)*Math.PI*2,pr=lerp(0,w*.05,fe);
+          ax.save();ax.globalAlpha=fe;ax.fillStyle=c;
+          ax.beginPath();ax.ellipse(fx+Math.cos(ang)*pr,fy+Math.sin(ang)*pr,w*.025*fe,w*.016*fe,ang,0,Math.PI*2);ax.fill();ax.restore();
+        });
+        ax.save();ax.globalAlpha=fe;ax.fillStyle='#FFE135';ax.beginPath();ax.arc(fx,fy,w*.018*fe,0,Math.PI*2);ax.fill();ax.restore();
+      }
+      starParts.forEach(s=>{
+        s.x+=s.vx;s.y+=s.vy;s.alpha-=.007;s.vy+=.0002;
+        if(s.alpha<=0||s.y>1||s.x<0||s.x>1)Object.assign(s,newStar());
+        ax.save();ax.globalAlpha=s.alpha*e;ax.fillStyle=`hsl(${s.hue},80%,65%)`;
+        ax.beginPath();ax.arc(px(s.x),py(s.y),s.r*(w/700),0,Math.PI*2);ax.fill();ax.restore();
+      });
+      if(e>.4)drawLabel(w*.5,h*.82,'🍬 영양분(포도당)이 만들어졌어요!',`rgba(255,160,30,${(e-.4)/.6})`);
+      if(e>.65){ax.save();ax.globalAlpha=(e-.65)/.35;ax.font=`bold ${w*.038}px sans-serif`;ax.fillStyle='#fff';ax.textAlign='center';ax.textBaseline='middle';ax.shadowColor='rgba(0,0,0,.4)';ax.shadowBlur=8;ax.fillText('🎉 광합성 완성!',w*.5,h*.5);ax.restore();}
+    }
+    // Title
+    const ta=loc<.12?loc/.12:loc>.85?(1-loc)/.15:1;
+    ax.save();ax.globalAlpha=ta;ax.font=`bold ${w*.034}px sans-serif`;ax.fillStyle='white';
+    ax.textAlign='center';ax.textBaseline='middle';ax.shadowColor='rgba(0,0,0,.6)';ax.shadowBlur=10;
+    ax.fillText(SCENES[idx].title,w*.5,h*.09);ax.restore();
+    // Fade
+    const tf=loc<.08?1-loc/.08:loc>.92?(loc-.92)/.08:0;
+    if(tf>0){ax.save();ax.globalAlpha=tf;ax.fillStyle='#000';ax.fillRect(0,0,w,h);ax.restore();}
+  }
+
+  function drawFrame(){
+    const{idx,local}=sceneInfo(elapsed);
+    ax.clearRect(0,0,W(),H());drawScene(idx,local);updateHUD();
+  }
+  function updateHUD(){
+    progFill.style.width=Math.min(elapsed/TOTAL,1)*100+'%';
+    timeLabel.textContent=`${Math.floor(elapsed)}s / ${TOTAL}s`;
+    const{idx}=sceneInfo(elapsed);
+    badgeEl.textContent=`${idx+1} / ${SCENES.length}`;
+    subtitleEl.textContent=SCENES[idx].sub;
+    document.querySelectorAll('.scene-dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+    playBtn.textContent=playing?'⏸':(elapsed>=TOTAL?'↺':'▶');
+  }
+  function loop(ts){
+    if(lastTs===null)lastTs=ts;
+    const dt=(ts-lastTs)/1000;lastTs=ts;
+    elapsed=Math.min(elapsed+dt,TOTAL);drawFrame();
+    if(elapsed<TOTAL&&playing){animRAF=requestAnimationFrame(loop);}
+    else if(elapsed>=TOTAL){playing=false;drawFrame();}
+  }
+  playBtn.addEventListener('click',()=>{
+    if(elapsed>=TOTAL){elapsed=0;resetObjs();}
+    playing=!playing;
+    if(playing){lastTs=null;animRAF=requestAnimationFrame(loop);}
+    else{cancelAnimationFrame(animRAF);animRAF=null;}
+    updateHUD();
+  });
+  replayBtn.addEventListener('click',()=>{
+    cancelAnimationFrame(animRAF);animRAF=null;playing=false;elapsed=0;resetObjs();drawFrame();
+  });
+  progWrap.addEventListener('click',e=>{
+    const r=progWrap.getBoundingClientRect();
+    elapsed=(e.clientX-r.left)/r.width*TOTAL;resetObjs();if(!playing)drawFrame();
+  });
+  drawFrame();
+}
+
+/* ──────────────────────────────────────
+   SIMULATION ENGINE
+────────────────────────────────────── */
+let simData={sun:60,water:60,co2:60};
+let simDrops=[],simBubbles=[];
+
+function initSim(){
+  setTimeout(()=>{
+  const canvas=document.getElementById('sim-canvas');if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  function resize(){
+    canvas.width=canvas.parentElement.clientWidth||400;
+    canvas.height=260;
+  }
+  resize();window.addEventListener('resize',resize);
+
+  function calcRate(){const s=simData.sun/100,w=simData.water/100,c=simData.co2/100;return Math.min(s,w,c)*((s+w+c)/3)*.9;}
+
+  function drawSim(){
+    const w=canvas.width,h=canvas.height;
+    const rate=calcRate(),health=Math.min(simData.water,simData.sun)/100;
+    ctx.clearRect(0,0,w,h);
+    const skyL=30+simData.sun*.35;
+    const sg=ctx.createLinearGradient(0,0,0,h*.68);
+    sg.addColorStop(0,`hsl(200,65%,${skyL}%)`);sg.addColorStop(1,`hsl(195,55%,${Math.min(skyL+18,80)}%)`);
+    ctx.fillStyle=sg;ctx.fillRect(0,0,w,h*.68);
+    const gl=ctx.createLinearGradient(0,h*.68,0,h);
+    gl.addColorStop(0,'#5a3a18');gl.addColorStop(1,'#3a2010');
+    ctx.fillStyle=gl;ctx.fillRect(0,h*.68,w,h*.32);
+    if(simData.sun>5){
+      const alpha=simData.sun/100,sx=w*.82,sy=h*.12,sr=Math.max(w*.06,15);
+      const gw=ctx.createRadialGradient(sx,sy,0,sx,sy,sr*2.5);
+      gw.addColorStop(0,`rgba(255,240,80,${alpha*.6})`);gw.addColorStop(1,'rgba(255,240,80,0)');
+      ctx.fillStyle=gw;ctx.beginPath();ctx.arc(sx,sy,sr*2.5,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=`rgba(255,225,53,${alpha})`;ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();
+    }
+    if(simData.water>50){
+      ctx.save();ctx.globalAlpha=(simData.water-50)/50*.7;ctx.fillStyle='rgba(255,255,255,.85)';
+      [[.15,.18,.08],[.28,.12,.06],[.22,.14,.05]].forEach(([cx,cy,cr])=>{ctx.beginPath();ctx.arc(w*cx,h*cy,w*cr,0,Math.PI*2);ctx.fill();});
+      ctx.restore();
+    }
+    const stemG=health>0.3?`hsl(130,50%,${25+health*20}%)`:'#8B7355';
+    ctx.strokeStyle=stemG;ctx.lineWidth=Math.max(w*.016,4);
+    ctx.beginPath();ctx.moveTo(w*.5,h*.68);ctx.quadraticCurveTo(w*.52,h*.52,w*.5,h*.2);ctx.stroke();
+    [[.45,.4,.12,-Math.PI/4],[.5,.32,.1,Math.PI/5],[.55,.44,.11,-Math.PI/6]].forEach(([lx,ly,ls,lang])=>{
+      ctx.save();ctx.translate(w*lx,h*ly);ctx.rotate(lang);const sz=w*ls;
+      const lg=ctx.createRadialGradient(sz*.3,0,0,sz*.3,0,sz*.8);
+      const greenL=health>0.2?30+health*20:20;
+      const leafC=health>0.3?`hsl(130,${45+health*20}%,${greenL}%)`:'#B8860B';
+      lg.addColorStop(0,health>0.3?`hsl(130,60%,${greenL+10}%)`:leafC);lg.addColorStop(1,leafC);
+      ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(0,0);
+      ctx.bezierCurveTo(sz*.3,-sz*.45,sz*.9,-sz*.38,sz,0);ctx.bezierCurveTo(sz*.9,sz*.38,sz*.3,sz*.45,0,0);
+      ctx.fill();ctx.restore();
+    });
+    ctx.save();ctx.globalAlpha=.6;ctx.strokeStyle='#6b4020';ctx.lineWidth=Math.max(w*.007,2);
+    [-.1,-.05,0,.05,.1].forEach((ox,i)=>{ctx.beginPath();ctx.moveTo(w*(.5+ox),h*.68);ctx.quadraticCurveTo(w*(.5+ox*.5+.03*(i%2-.5)),h*.82,w*(.5+ox*1.3),h*.94);ctx.stroke();});
+    ctx.restore();
+    if(simData.water>20&&Math.random()<simData.water/600)simDrops.push({x:.5+(Math.random()-.5)*.04,y:.95,vy:-.003-.002*Math.random(),alpha:1});
+    simDrops=simDrops.filter(d=>{d.y+=d.vy;d.alpha-=.008;return d.alpha>0&&d.y>.1;});
+    simDrops.forEach(d=>{ctx.save();ctx.globalAlpha=d.alpha*.7;ctx.fillStyle='#5ab4e8';ctx.beginPath();ctx.arc(w*d.x,h*d.y,3*(w/400),0,Math.PI*2);ctx.fill();ctx.restore();});
+    if(rate>0.1&&Math.random()<rate*.08)simBubbles.push({x:.45+Math.random()*.1,y:.38,vy:-.004-.003*Math.random(),r:2+Math.random()*3,alpha:.8});
+    simBubbles=simBubbles.filter(b=>{b.y+=b.vy;b.alpha-=.006;return b.alpha>0&&b.y>-.05;});
+    simBubbles.forEach(b=>{
+      ctx.save();ctx.globalAlpha=b.alpha;
+      const bg=ctx.createRadialGradient(w*b.x,h*b.y,0,w*b.x,h*b.y,b.r*(w/400)*2);
+      bg.addColorStop(0,'rgba(255,255,255,.9)');bg.addColorStop(1,'rgba(80,180,255,.1)');
+      ctx.fillStyle=bg;ctx.beginPath();ctx.arc(w*b.x,h*b.y,b.r*(w/400)*2,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=b.alpha*.8;ctx.font=`bold ${Math.max(b.r*(w/400)*1.6,8)}px sans-serif`;ctx.fillStyle='#4a9eff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('O₂',w*b.x,h*b.y);
+      ctx.restore();
+    });
+    if(simData.co2>30){ctx.save();ctx.globalAlpha=(simData.co2-30)/70*.5;ctx.font=`bold ${Math.max(w*.018,10)}px sans-serif`;ctx.fillStyle='#b07cde';ctx.textAlign='center';[[.12,.38],[.88,.42]].forEach(([cx,cy])=>ctx.fillText('CO₂',w*cx,h*cy));ctx.restore();}
+    if(health<0.3){ctx.save();ctx.globalAlpha=.8;ctx.font=`bold ${Math.max(w*.022,11)}px sans-serif`;ctx.fillStyle='#e74c3c';ctx.textAlign='center';ctx.fillText('😢 식물이 힘들어요!',w*.5,h*.79);ctx.restore();}
+    const rateLabel=['🌱 멈춤','🌿 느림','🌳 보통','⚡ 활발!','🚀 최고!'];
+    const ri=Math.min(Math.floor(rate*5),4);
+    ctx.save();ctx.font=`bold ${Math.max(w*.022,11)}px sans-serif`;ctx.fillStyle='white';ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=6;ctx.fillText('광합성: '+rateLabel[ri],w*.5,h*.76);ctx.restore();
+    // Output
+    const pct=Math.round(rate*100),o2=Math.round(rate*80),h2=Math.round(health*100);
+    document.getElementById('so-rate').textContent=pct+'%';
+    document.getElementById('so-o2').textContent=o2+'mL/h';
+    document.getElementById('so-health').textContent=h2+'%';
+    document.getElementById('sb-rate').style.width=pct+'%';
+    document.getElementById('sb-o2').style.width=o2+'%';
+    document.getElementById('sb-health').style.width=h2+'%';
+    document.getElementById('sb-health').style.background=h2>60?'var(--g)':h2>30?'var(--or)':'var(--red)';
+    simRAF=requestAnimationFrame(drawSim);
+  }
+  simRAF=requestAnimationFrame(drawSim);
+  },50);
+}
+
+function updateSim(){
+  simData.sun=parseInt(document.getElementById('sl-sun').value);
+  simData.water=parseInt(document.getElementById('sl-water').value);
+  simData.co2=parseInt(document.getElementById('sl-co2').value);
+  document.getElementById('vl-sun').textContent=simData.sun+'%';
+  document.getElementById('vl-water').textContent=simData.water+'%';
+  document.getElementById('vl-co2').textContent=simData.co2+'%';
+}
+
+/* ──────────────────────────────────────
+   INIT
+────────────────────────────────────── */
+loadState();
+if(ST.name)document.getElementById('nameInput').value=ST.name;
+document.getElementById('nameInput').addEventListener('keypress',e=>{if(e.key==='Enter')startLearning();});
+</script>
+</body>
+</html>
