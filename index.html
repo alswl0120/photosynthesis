@@ -604,7 +604,7 @@ function stopAnimations(){
 ────────────────────────────────────── */
 function startLearning(){
   const n=document.getElementById('nameInput').value.trim();
-  if(!n){alert('이름을 입력해주세요!');return;}
+  if(!n){alert(t('wcAlert'));return;}
   loadState();
   if(ST.name!==n){
     ST={name:n,xp:0,units:[
@@ -622,33 +622,35 @@ function startLearning(){
    MAP
 ────────────────────────────────────── */
 function renderMap(){
-  document.getElementById('map-title').textContent=ST.name+'의 탐험대';
+  const l=T[currentLang]||T.ko;
+  const suffix=currentLang==='ko'?'의 탐험대':' — '+l.appTitle;
+  document.getElementById('map-title').textContent=ST.name+suffix;
   document.getElementById('header-xp').textContent=ST.xp;
   const lv=getLevel(ST.xp);
   document.getElementById('map-avatar').textContent=lv.avatar;
-  document.getElementById('map-name').textContent=ST.name+' 탐험대원';
+  document.getElementById('map-name').textContent=ST.name+' '+l.explorer;
   document.getElementById('map-level').textContent=lv.name+' · '+ST.xp+' XP';
   document.getElementById('map-xp-fill').style.width=getLevelPct(ST.xp)+'%';
   document.getElementById('unit-xp').textContent=ST.xp;
-
   const allWeak=[...new Set(ST.units.flatMap(u=>u.weakTopics))];
   const ra=document.getElementById('weak-remind-area');
   if(allWeak.length){
     ra.innerHTML=`<div class="weak-remind">
       <span class="wr-icon">💪</span>
-      <div><strong>다시 확인해봐요!</strong>
-      ${allWeak.map(t=>`<span style="color:var(--or);font-weight:600;"> #${t}</span>`).join('')} 개념을 복습하면 완벽해요!<br>
-      <span style="font-size:.8rem;">${allWeak.map(t=>TOPIC_TIPS[t]||'').filter(Boolean).join(' ')}</span></div>
+      <div><strong>${l.weakTitle}</strong>
+      ${allWeak.map(t2=>`<span style="color:var(--or);font-weight:600;"> #${t2}</span>`).join('')}${l.weakSuffix}<br>
+      <span style="font-size:.8rem;">${allWeak.map(tp=>(l.topicTips&&l.topicTips[tp])||'').filter(Boolean).join(' ')}</span></div>
     </div>`;
   } else {ra.innerHTML='';}
-
-  document.getElementById('curr-path').innerHTML=UNITS.map((u,i)=>{
+  const units=l.units;
+  document.getElementById('curr-path').innerHTML=units.map((u,i)=>{
     const s=ST.units[i];
     const stars=s.bestScore===null?'':(s.bestScore>=100?'⭐⭐⭐':s.bestScore>=67?'⭐⭐':'⭐');
     const cls=!s.unlocked?'locked':s.completed?'completed':'unlocked';
     const lock=!s.unlocked?'<div class="lock-badge">🔒</div>':'';
+    const icons=['🌱','🎬','🔬','🌟'];
     return `<div class="unit-node ${cls}" onclick="enterUnit(${i})">
-      <div class="unit-icon-wrap">${u.icon}${lock}</div>
+      <div class="unit-icon-wrap">${icons[i]}${lock}</div>
       <div class="unit-node-name">${u.name}</div>
       <div class="stars">${stars}</div>
     </div>`;
@@ -659,9 +661,11 @@ function renderMap(){
    ENTER UNIT
 ────────────────────────────────────── */
 function enterUnit(id){
-  if(!ST.units[id].unlocked){alert('이전 단원을 먼저 완료해야 열려요! 🔒');return;}
+  if(!ST.units[id].unlocked){alert(t('lockedAlert'));return;}
   currentUnit=id;
-  document.getElementById('unit-header-title').textContent=UNITS[id].icon+' '+UNITS[id].name;
+  const l=T[currentLang]||T.ko;
+  const icons=['🌱','🎬','🔬','🌟'];
+  document.getElementById('unit-header-title').textContent=icons[id]+' '+l.units[id].name;
   document.getElementById('unit-xp').textContent=ST.xp;
   document.getElementById('phase-quiz').style.display='none';
   document.getElementById('phase-result').style.display='none';
@@ -681,10 +685,11 @@ function renderUnitContent(id){
   const s=ST.units[id];
   let weakHint='';
   if(s.weakTopics.length){
+    const l2=T[currentLang]||T.ko;
     weakHint=`<div class="weak-remind" style="margin-bottom:16px;">
       <span class="wr-icon">💡</span>
-      <div>지난번에 <strong>${s.weakTopics.join(', ')}</strong> 개념이 어려웠어요. 이번엔 집중해봐요!<br>
-      <span style="font-size:.8rem;">${s.weakTopics.map(t=>TOPIC_TIPS[t]||'').filter(Boolean).join('<br>')}</span></div>
+      <div>${l2.lastWeak} <strong>${s.weakTopics.join(', ')}</strong> ${l2.weakHint}<br>
+      <span style="font-size:.8rem;">${s.weakTopics.map(tp=>(l2.topicTips&&l2.topicTips[tp])||'').filter(Boolean).join('<br>')}</span></div>
     </div>`;
   }
   const contents=[c0,c1,c2,c3];
@@ -694,70 +699,75 @@ function renderUnitContent(id){
   if(id===2) initSim();
 }
 
-function c0(){return `
+function c0(){
+  const l=T[currentLang]||T.ko;
+  const d=l.c0||{};
+  return `
 <div class="unit-header">
   <div class="u-icon">🌱</div>
-  <div class="u-info"><h2>광합성이란 무엇일까요?</h2><p>식물이 스스로 음식을 만드는 신기한 과정!</p></div>
-  <div class="u-step">1단계 · 개념</div>
+  <div class="u-info"><h2>${d.title||l.units[0].name}</h2><p>${d.sub||l.units[0].sub}</p></div>
+  <div class="u-step">${d.step||'Step 1'}</div>
 </div>
 <div class="card">
-  <span class="section-badge">📖 핵심 개념</span>
-  <p style="font-size:.92rem;line-height:1.8;color:#555;">
-    <strong style="color:var(--dg);">광합성(光合成)</strong>은 식물이 <span style="color:#e67e22;font-weight:700;">햇빛</span>의 에너지를 이용해서
-    <span style="color:#3498db;font-weight:700;">물(H₂O)</span>과 <span style="color:#8e44ad;font-weight:700;">이산화탄소(CO₂)</span>로
-    스스로 <strong>영양분(포도당)</strong>을 만드는 과정이에요! 🌿
-  </p>
+  <span class="section-badge">📖 ${d.badge1||'Key Concepts'}</span>
+  <p style="font-size:.92rem;line-height:1.8;color:#555;">${d.intro||''}</p>
 </div>
 <div class="card">
-  <span class="section-badge">🧪 광합성의 재료 3가지</span>
+  <span class="section-badge">🧪 ${d.badge2||'Ingredients'}</span>
   <div class="concept-grid">
     <div class="concept-item" style="background:linear-gradient(135deg,#fff8e1,#fffde7);border-color:#fdd835;">
-      <div class="ci-icon">☀️</div><div class="ci-title">햇빛</div>
-      <div class="ci-desc">광합성의 에너지원이에요. 햇빛이 없으면 광합성이 안 돼요!</div>
+      <div class="ci-icon">☀️</div><div class="ci-title">${d.sun||'Sunlight'}</div>
+      <div class="ci-desc">${d.sunDesc||''}</div>
     </div>
     <div class="concept-item" style="background:linear-gradient(135deg,#e3f2fd,#bbdefb);border-color:#90caf9;">
-      <div class="ci-icon">💧</div><div class="ci-title">물 (H₂O)</div>
-      <div class="ci-desc">뿌리에서 흡수해서 잎까지 올라와요.</div>
+      <div class="ci-icon">💧</div><div class="ci-title">${d.water||'Water (H₂O)'}</div>
+      <div class="ci-desc">${d.waterDesc||''}</div>
     </div>
     <div class="concept-item" style="background:linear-gradient(135deg,#f3e5f5,#e1bee7);border-color:#ce93d8;">
-      <div class="ci-icon">💨</div><div class="ci-title">이산화탄소 (CO₂)</div>
-      <div class="ci-desc">잎의 기공(작은 구멍)으로 공기 중에서 들어와요.</div>
+      <div class="ci-icon">💨</div><div class="ci-title">${d.co2||'CO₂'}</div>
+      <div class="ci-desc">${d.co2Desc||''}</div>
     </div>
   </div>
 </div>
 <div class="card">
-  <span class="section-badge">🎁 광합성의 결과</span>
+  <span class="section-badge">🎁 ${d.badge3||'Results'}</span>
   <div class="concept-grid">
     <div class="concept-item" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-color:#a5d6a7;">
-      <div class="ci-icon">🍬</div><div class="ci-title">포도당 (영양분)</div>
-      <div class="ci-desc">식물의 먹이예요. 이걸로 자라고 열매도 맺어요!</div>
+      <div class="ci-icon">🍬</div><div class="ci-title">${d.glucose||'Glucose'}</div>
+      <div class="ci-desc">${d.glucoseDesc||''}</div>
     </div>
     <div class="concept-item" style="background:linear-gradient(135deg,#e0f7fa,#b2ebf2);border-color:#80deea;">
-      <div class="ci-icon">🌬️</div><div class="ci-title">산소 (O₂)</div>
-      <div class="ci-desc">우리가 숨쉬는 공기! 식물 덕분에 지구에 산소가 있어요.</div>
+      <div class="ci-icon">🌬️</div><div class="ci-title">${d.oxygen||'Oxygen (O₂)'}</div>
+      <div class="ci-desc">${d.oxygenDesc||''}</div>
     </div>
   </div>
 </div>
 <div class="card">
-  <span class="section-badge">📐 광합성 공식</span>
+  <span class="section-badge">📐 ${d.badge4||'Formula'}</span>
   <div class="formula-box">
     <div class="formula">
-      💧 물 + 💨 이산화탄소 + ☀️ 햇빛<br>
+      ${d.formula1||'💧 Water + 💨 CO₂ + ☀️ Sunlight'}<br>
       <span>↓</span><br>
-      🍬 포도당 + 🌬️ 산소
+      ${d.formula2||'🍬 Glucose + 🌬️ Oxygen'}
     </div>
   </div>
 </div>`;}
 
-function c1(){return `
+function c1(){
+  const l=T[currentLang]||T.ko;
+  const d=l.c1||{};
+  const scenes=d.scenes||['Scene 1','Scene 2','Scene 3','Scene 4','Scene 5','Scene 6'];
+  const colors=['#fff8e1','#e3f2fd','#f3e5f5','#e8f5e9','#e0f7fa','#fce4ec'];
+  const borders=['#fdd835','#90caf9','#ce93d8','#a5d6a7','#80deea','#f48fb1'];
+  return `
 <div class="unit-header">
   <div class="u-icon">🎬</div>
-  <div class="u-info"><h2>광합성 과정 애니메이션</h2><p>단계별 애니메이션으로 광합성 과정을 살펴봐요!</p></div>
-  <div class="u-step">2단계 · 영상</div>
+  <div class="u-info"><h2>${d.title||l.units[1].name}</h2><p>${d.sub||l.units[1].sub}</p></div>
+  <div class="u-step">${d.step||'Step 2'}</div>
 </div>
 <div class="card">
-  <span class="section-badge">🎬 광합성 과정 영상</span>
-  <p style="font-size:.88rem;color:#555;margin-bottom:14px;">▶ 재생 버튼을 눌러서 광합성 과정을 단계별로 살펴봐요!</p>
+  <span class="section-badge">🎬 ${d.badge1||'Process Video'}</span>
+  <p style="font-size:.88rem;color:#555;margin-bottom:14px;">${d.playHint||'▶ Press play!'}</p>
   <div class="anim-player">
     <canvas id="animCanvas"></canvas>
     <div class="subtitle-box" id="subtitleBox"></div>
@@ -774,103 +784,101 @@ function c1(){return `
   </div>
 </div>
 <div class="card">
-  <span class="section-badge">📋 장면 정리</span>
+  <span class="section-badge">📋 ${d.badge2||'Scene Summary'}</span>
   <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:.88rem;">
-    <li style="padding:9px 12px;background:#fff8e1;border-radius:10px;border-left:3px solid #fdd835;"><strong>장면 1.</strong> ☀️ 햇빛이 잎에 닿아요</li>
-    <li style="padding:9px 12px;background:#e3f2fd;border-radius:10px;border-left:3px solid #90caf9;"><strong>장면 2.</strong> 💧 뿌리가 물을 흡수해요</li>
-    <li style="padding:9px 12px;background:#f3e5f5;border-radius:10px;border-left:3px solid #ce93d8;"><strong>장면 3.</strong> 💨 기공으로 이산화탄소가 들어와요</li>
-    <li style="padding:9px 12px;background:#e8f5e9;border-radius:10px;border-left:3px solid #a5d6a7;"><strong>장면 4.</strong> 🌿 엽록체에서 광합성이 시작돼요</li>
-    <li style="padding:9px 12px;background:#e0f7fa;border-radius:10px;border-left:3px solid #80deea;"><strong>장면 5.</strong> 🌬️ 산소가 방출돼요</li>
-    <li style="padding:9px 12px;background:#fce4ec;border-radius:10px;border-left:3px solid #f48fb1;"><strong>장면 6.</strong> 🎉 식물이 쑥쑥 자라요</li>
+    ${scenes.map((sc,i)=>`<li style="padding:9px 12px;background:${colors[i]};border-radius:10px;border-left:3px solid ${borders[i]};"><strong>${d.sceneLabel||'Scene'} ${i+1}.</strong> ${sc}</li>`).join('')}
   </ul>
 </div>`;}
 
-function c2(){return `
+function c2(){
+  const l=T[currentLang]||T.ko;
+  const d=l.c2||{};
+  const obs=d.obs||[];
+  return `
 <div class="unit-header">
   <div class="u-icon">🔬</div>
-  <div class="u-info"><h2>광합성 시뮬레이션</h2><p>슬라이더를 조작해서 직접 실험해봐요!</p></div>
-  <div class="u-step">3단계 · 실험</div>
+  <div class="u-info"><h2>${d.title||l.units[2].name}</h2><p>${d.sub||l.units[2].sub}</p></div>
+  <div class="u-step">${d.step||'Step 3'}</div>
 </div>
 <div class="card">
-  <span class="section-badge">🎮 직접 실험하기</span>
+  <span class="section-badge">🎮 ${d.badge1||'Experiment'}</span>
   <div class="sim-scene"><canvas id="sim-canvas"></canvas></div>
   <div class="sim-controls">
     <div class="sim-ctrl">
-      <label>☀️ 햇빛</label>
+      <label>${d.sun||'☀️ Sunlight'}</label>
       <input type="range" id="sl-sun" min="0" max="100" value="60" oninput="updateSim()">
       <div class="val" id="vl-sun">60%</div>
     </div>
     <div class="sim-ctrl">
-      <label>💧 물</label>
+      <label>${d.water||'💧 Water'}</label>
       <input type="range" id="sl-water" min="0" max="100" value="60" oninput="updateSim()">
       <div class="val" id="vl-water">60%</div>
     </div>
     <div class="sim-ctrl">
-      <label>💨 이산화탄소</label>
+      <label>${d.co2||'💨 CO₂'}</label>
       <input type="range" id="sl-co2" min="0" max="100" value="60" oninput="updateSim()">
       <div class="val" id="vl-co2">60%</div>
     </div>
   </div>
   <div class="sim-output">
     <div class="sim-out-item">
-      <div class="soi-label">광합성 속도</div>
+      <div class="soi-label">${d.out1||'Rate'}</div>
       <div class="soi-val" id="so-rate">-</div>
       <div class="soi-bar"><div class="soi-bar-fill" id="sb-rate" style="width:0%"></div></div>
     </div>
     <div class="sim-out-item">
-      <div class="soi-label">산소 생산량</div>
+      <div class="soi-label">${d.out2||'O₂'}</div>
       <div class="soi-val" id="so-o2">-</div>
       <div class="soi-bar"><div class="soi-bar-fill" id="sb-o2" style="width:0%;background:#5ab4e8"></div></div>
     </div>
     <div class="sim-out-item">
-      <div class="soi-label">식물 건강도</div>
+      <div class="soi-label">${d.out3||'Health'}</div>
       <div class="soi-val" id="so-health">-</div>
       <div class="soi-bar"><div class="soi-bar-fill" id="sb-health" style="width:0%;background:var(--red)"></div></div>
     </div>
   </div>
 </div>
 <div class="card">
-  <span class="section-badge">🔍 관찰 포인트</span>
+  <span class="section-badge">🔍 ${d.badge2||'Observations'}</span>
   <ul class="fact-list" style="font-size:.88rem;">
-    <li>☀️ 햇빛 슬라이더를 0으로 낮추면 광합성이 <strong>완전히 멈춰요!</strong></li>
-    <li>💧 물이 부족하면 잎이 <strong>노랗게 시들어요.</strong></li>
-    <li>🌿 세 가지 재료가 모두 충분할 때 광합성이 <strong>가장 활발해요!</strong></li>
+    ${obs.map(o=>`<li>${o}</li>`).join('')}
   </ul>
 </div>`;}
 
-function c3(){return `
+function c3(){
+  const l=T[currentLang]||T.ko;
+  const d=l.c3||{};
+  const facts=d.facts||[];
+  return `
 <div class="unit-header">
   <div class="u-icon">🌟</div>
-  <div class="u-info"><h2>심화 탐구</h2><p>광합성의 더 깊은 비밀을 알아봐요!</p></div>
-  <div class="u-step">4단계 · 심화</div>
+  <div class="u-info"><h2>${d.title||l.units[3].name}</h2><p>${d.sub||l.units[3].sub}</p></div>
+  <div class="u-step">${d.step||'Step 4'}</div>
 </div>
 <div class="card">
-  <span class="section-badge">🔬 엽록체와 엽록소</span>
+  <span class="section-badge">🔬 ${d.badge1||'Chloroplast & Chlorophyll'}</span>
   <div class="concept-grid">
     <div class="concept-item" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-color:#a5d6a7;">
-      <div class="ci-icon">🟢</div><div class="ci-title">엽록체</div>
-      <div class="ci-desc">잎 세포 안에 있는 초록색 알갱이예요. 광합성이 여기서 일어나요!</div>
+      <div class="ci-icon">🟢</div><div class="ci-title">${d.chlp||'Chloroplast'}</div>
+      <div class="ci-desc">${d.chlpDesc||''}</div>
     </div>
     <div class="concept-item" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);border-color:#a5d6a7;">
-      <div class="ci-icon">🌈</div><div class="ci-title">엽록소</div>
-      <div class="ci-desc">햇빛 에너지를 흡수하는 초록색 색소예요. 잎이 초록색인 이유!</div>
+      <div class="ci-icon">🌈</div><div class="ci-title">${d.chll||'Chlorophyll'}</div>
+      <div class="ci-desc">${d.chllDesc||''}</div>
     </div>
   </div>
 </div>
 <div class="card">
-  <span class="section-badge">📐 광합성 화학 공식</span>
+  <span class="section-badge">📐 ${d.badge2||'Chemical Formula'}</span>
   <div class="adv-equation">
-    <strong>6CO₂ + 6H₂O + 빛에너지 → C₆H₁₂O₆ + 6O₂</strong><br>
-    <span style="font-size:.82rem;color:#666;margin-top:6px;display:block;">이산화탄소 6개 + 물 6개 + 빛 → 포도당 1개 + 산소 6개</span>
+    <strong>${d.formula||'6CO₂ + 6H₂O + Light → C₆H₁₂O₆ + 6O₂'}</strong><br>
+    <span style="font-size:.82rem;color:#666;margin-top:6px;display:block;">${d.formulaSub||''}</span>
   </div>
 </div>
 <div class="card">
-  <span class="section-badge">💡 신기한 광합성 사실</span>
+  <span class="section-badge">💡 ${d.badge3||'Amazing Facts'}</span>
   <ul class="fact-list">
-    <li><strong>지구의 산소</strong>는 대부분 식물과 바다의 조류(algae)가 광합성을 해서 만들어요!</li>
-    <li><strong>가을에 잎이 빨개지는 이유</strong>: 엽록소가 분해되면 숨어있던 빨간·노란 색소가 드러나요.</li>
-    <li><strong>깊은 바다 속</strong>에는 햇빛이 없어서 광합성을 하는 식물이 살 수 없어요.</li>
-    <li><strong>선인장</strong>은 물이 매우 적어도 특수한 광합성 방법(CAM)으로 살아요!</li>
+    ${facts.map(f=>`<li>${f}</li>`).join('')}
   </ul>
 </div>`;}
 
@@ -885,16 +893,18 @@ function startQuiz(){
   quizResults=[];quizCurrent=0;renderQuestion();
 }
 function renderQuestion(){
-  const qs=QUIZ_DATA[currentUnit],q=qs[quizCurrent],total=qs.length;
+  const activeQuiz=(T[currentLang]&&T[currentLang].quizData)||QUIZ_DATA;
+  const qs=activeQuiz[currentUnit],q=qs[quizCurrent],total=qs.length;
   const labels=['A','B','C','D'];
   const dots=Array.from({length:total},(_,i)=>`<div class="qp-dot ${i<quizCurrent?'done':i===quizCurrent?'current':''}"></div>`).join('');
+  const l=T[currentLang]||T.ko;
   document.getElementById('phase-quiz').innerHTML=`
   <div class="quiz-progress">
     <div class="qp-dots">${dots}</div>
     <span style="font-size:.8rem;color:var(--light);margin-left:4px;">${quizCurrent+1} / ${total}</span>
   </div>
   <div class="q-card">
-    <div class="q-num">문제 ${quizCurrent+1}</div>
+    <div class="q-num">${l.qNum||'Q'} ${quizCurrent+1}</div>
     <div class="q-text">${q.q}</div>
     <div class="q-options" id="q-opts">
       ${q.opts.map((o,i)=>`
@@ -904,12 +914,13 @@ function renderQuestion(){
     </div>
     <div class="q-feedback" id="q-feedback"></div>
     <button class="btn-next" id="btn-next" onclick="nextQuestion()">
-      ${quizCurrent<total-1?'다음 문제 →':'결과 보기 🎉'}
+      ${quizCurrent<total-1?(l.qNext||'Next →'):(l.qFinish||'Results 🎉')}
     </button>
   </div>`;
 }
 function selectAnswer(idx){
-  const q=QUIZ_DATA[currentUnit][quizCurrent];
+  const activeQuizSA=(T[currentLang]&&T[currentLang].quizData)||QUIZ_DATA;
+  const q=activeQuizSA[currentUnit][quizCurrent];
   const opts=document.querySelectorAll('.q-opt');
   opts.forEach(o=>{o.classList.add('answered');o.style.pointerEvents='none';});
   const correct=idx===q.ans;
@@ -919,13 +930,15 @@ function selectAnswer(idx){
   if(!correct)opts[idx].querySelector('.opt-label').textContent='✗';
   const fb=document.getElementById('q-feedback');
   fb.className='q-feedback show '+(correct?'correct-fb':'wrong-fb');
-  fb.textContent=correct?'✅ 정답이에요! '+q.exp:'❌ '+q.exp;
+  const l2=T[currentLang]||T.ko;
+  fb.textContent=correct?(l2.feedCorrect||'✅ ')+q.exp:(l2.feedWrong||'❌ ')+q.exp;
   quizResults.push({correct,topic:q.topic,q:q.q,correctOpt:q.opts[q.ans]});
   document.getElementById('btn-next').classList.add('show');
 }
 function nextQuestion(){
   quizCurrent++;
-  if(quizCurrent<QUIZ_DATA[currentUnit].length)renderQuestion();
+  const activeQuiz2=(T[currentLang]&&T[currentLang].quizData)||QUIZ_DATA;
+  if(quizCurrent<activeQuiz2[currentUnit].length)renderQuestion();
   else showResult();
 }
 
@@ -962,43 +975,44 @@ function showResult(){
 
   const stars=pct>=100?'⭐⭐⭐':pct>=67?'⭐⭐':pct>=33?'⭐':'😢';
   let msg='',msgColor='var(--dg)';
-  if(pct>=100){msg='완벽해요! 모든 문제를 맞혔어요! 대단해요! 🎉';}
-  else if(pct>=67){msg='잘 했어요! 조금만 더 연습하면 완벽해질 거예요! 👏';}
-  else if(pct>=33){msg='괜찮아요! 다시 한번 복습하고 도전해봐요! 💪';msgColor='var(--or)';}
-  else{msg='어려웠죠? 같이 복습하고 다시 도전해봐요! 📚';msgColor='var(--red)';}
+  const rl=T[currentLang]||T.ko;
+  if(pct>=100){msg=rl.resultPerfect;}
+  else if(pct>=67){msg=rl.resultGood;}
+  else if(pct>=33){msg=rl.resultOk;msgColor='var(--or)';}
+  else{msg=rl.resultTry;msgColor='var(--red)';}
 
   // 맞춤형 복습 섹션
   let reviewHtml='';
   if(wrong.length){
     reviewHtml=`<div class="review-section">
-      <h4>🔍 이 부분을 다시 확인해봐요!</h4>
+      <h4>${rl.reviewTitle}</h4>
       ${wrong.map(r=>`
         <div class="review-item">
           <div class="ri-q">Q. ${r.q}</div>
-          <div class="ri-tip">✅ 정답: <strong>${r.correctOpt}</strong></div>
-          <div class="ri-tip" style="margin-top:4px;">${TOPIC_TIPS[r.topic]||''}</div>
+          <div class="ri-tip">${rl.correctLabel} <strong>${r.correctOpt}</strong></div>
+          <div class="ri-tip" style="margin-top:4px;">${(rl.topicTips&&rl.topicTips[r.topic])||''}</div>
         </div>`).join('')}
     </div>`;
   }
 
-  const unlockHtml=unlocked&&currentUnit+1<UNITS.length?`
-    <div class="unlock-banner">🎉 <strong>${UNITS[currentUnit+1].icon} ${UNITS[currentUnit+1].name}</strong> 단원이 열렸어요!</div>`:'';
-
+  const icons2=['🌱','🎬','🔬','🌟'];
+  const unlockHtml=unlocked&&currentUnit+1<(rl.units||[]).length?`
+    <div class="unlock-banner">🎉 <strong>${icons2[currentUnit+1]} ${(rl.units||[])[currentUnit+1]?.name||''}</strong> ${rl.unlockedBanner}</div>`:'';
   const canRetry=pct<100&&us.attempts<3;
-  const btnRetry=canRetry?`<button class="btn-secondary" onclick="enterUnit(${currentUnit})">🔄 이 단원 다시 보기</button>`:'';
-  const btnRetryQ=canRetry?`<button class="btn-secondary" onclick="startQuiz()">📝 퀴즈 다시 도전</button>`:'';
-  const hasNext=unlocked||(ST.units[currentUnit].completed&&currentUnit+1<UNITS.length&&ST.units[currentUnit+1].unlocked);
+  const btnRetry=canRetry?`<button class="btn-secondary" onclick="enterUnit(${currentUnit})">${rl.btnRetry}</button>`:'';
+  const btnRetryQ=canRetry?`<button class="btn-secondary" onclick="startQuiz()">${rl.btnQuizRetry}</button>`:'';
+  const hasNext=unlocked||(ST.units[currentUnit].completed&&currentUnit+1<ST.units.length&&ST.units[currentUnit+1].unlocked);
   const btnNext=hasNext?
-    (currentUnit+1<UNITS.length?`<button class="btn-primary" onclick="enterUnit(${currentUnit+1})">다음 단원 ${UNITS[currentUnit+1].icon} →</button>`:
-    `<button class="btn-primary" onclick="goMap()">🗺️ 커리큘럼 지도로</button>`):
-    `<button class="btn-primary" onclick="goMap()">🗺️ 커리큘럼 지도로</button>`;
+    (currentUnit+1<ST.units.length?`<button class="btn-primary" onclick="enterUnit(${currentUnit+1})">${rl.btnNext} ${icons2[currentUnit+1]} →</button>`:
+    `<button class="btn-primary" onclick="goMap()">${rl.btnMap}</button>`):
+    `<button class="btn-primary" onclick="goMap()">${rl.btnMap}</button>`;
 
   document.getElementById('phase-result').innerHTML=`
   <div class="result-card">
     <div class="result-stars">${stars}</div>
     <div class="result-score">${correct} / ${total}</div>
     <div class="result-msg" style="color:${msgColor};">${msg}</div>
-    <div class="xp-gained">⭐ +${xpGained} XP 획득!</div>
+    <div class="xp-gained">${rl.xpGained.replace('{xp}',xpGained)}</div>
     ${reviewHtml}${unlockHtml}
     <div class="result-actions">${btnNext}${btnRetryQ}${btnRetry}</div>
   </div>`;
@@ -1324,10 +1338,12 @@ function initSim(){
       ctx.restore();
     });
     if(simData.co2>30){ctx.save();ctx.globalAlpha=(simData.co2-30)/70*.5;ctx.font=`bold ${Math.max(w*.018,10)}px sans-serif`;ctx.fillStyle='#b07cde';ctx.textAlign='center';[[.12,.38],[.88,.42]].forEach(([cx,cy])=>ctx.fillText('CO₂',w*cx,h*cy));ctx.restore();}
-    if(health<0.3){ctx.save();ctx.globalAlpha=.8;ctx.font=`bold ${Math.max(w*.022,11)}px sans-serif`;ctx.fillStyle='#e74c3c';ctx.textAlign='center';ctx.fillText('😢 식물이 힘들어요!',w*.5,h*.79);ctx.restore();}
-    const rateLabel=['🌱 멈춤','🌿 느림','🌳 보통','⚡ 활발!','🚀 최고!'];
+    const sl=T[currentLang]||T.ko;
+    if(health<0.3){ctx.save();ctx.globalAlpha=.8;ctx.font=`bold ${Math.max(w*.022,11)}px sans-serif`;ctx.fillStyle='#e74c3c';ctx.textAlign='center';ctx.fillText((sl.c2&&sl.c2.stressed)||'😢',w*.5,h*.79);ctx.restore();}
+    const rateLabel=sl.simRate||['🌱','🌿','🌳','⚡','🚀'];
     const ri=Math.min(Math.floor(rate*5),4);
-    ctx.save();ctx.font=`bold ${Math.max(w*.022,11)}px sans-serif`;ctx.fillStyle='white';ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=6;ctx.fillText('광합성: '+rateLabel[ri],w*.5,h*.76);ctx.restore();
+    const simLbl=(sl.c2&&sl.c2.simLabel)||'📊';
+    ctx.save();ctx.font=`bold ${Math.max(w*.022,11)}px sans-serif`;ctx.fillStyle='white';ctx.textAlign='center';ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=6;ctx.fillText(simLbl+' '+rateLabel[ri],w*.5,h*.76);ctx.restore();
     // Output
     const pct=Math.round(rate*100),o2=Math.round(rate*80),h2=Math.round(health*100);
     document.getElementById('so-rate').textContent=pct+'%';
@@ -1584,6 +1600,340 @@ const T = {
   },
 };
 
+/* ── Content translations for all languages ── */
+(function addContent(){
+  // ── KOREAN ──
+  T.ko.c0={
+    title:'광합성이란 무엇일까요?', sub:'식물이 스스로 음식을 만드는 신기한 과정!', step:'1단계 · 개념',
+    badge1:'핵심 개념', badge2:'광합성의 재료 3가지', badge3:'광합성의 결과', badge4:'광합성 공식',
+    intro:'<strong style="color:var(--dg);">광합성(光合成)</strong>은 식물이 <span style="color:#e67e22;font-weight:700;">햇빛</span>의 에너지를 이용해서 <span style="color:#3498db;font-weight:700;">물(H₂O)</span>과 <span style="color:#8e44ad;font-weight:700;">이산화탄소(CO₂)</span>로 스스로 <strong>영양분(포도당)</strong>을 만드는 과정이에요! 🌿',
+    sun:'햇빛', sunDesc:'광합성의 에너지원이에요. 햇빛이 없으면 광합성이 안 돼요!',
+    water:'물 (H₂O)', waterDesc:'뿌리에서 흡수해서 잎까지 올라와요.',
+    co2:'이산화탄소 (CO₂)', co2Desc:'잎의 기공(작은 구멍)으로 공기 중에서 들어와요.',
+    glucose:'포도당 (영양분)', glucoseDesc:'식물의 먹이예요. 이걸로 자라고 열매도 맺어요!',
+    oxygen:'산소 (O₂)', oxygenDesc:'우리가 숨쉬는 공기! 식물 덕분에 지구에 산소가 있어요.',
+    formula1:'💧 물 + 💨 이산화탄소 + ☀️ 햇빛', formula2:'🍬 포도당 + 🌬️ 산소',
+  };
+  T.ko.c1={
+    title:'광합성 과정 애니메이션', sub:'단계별 애니메이션으로 광합성 과정을 살펴봐요!', step:'2단계 · 영상',
+    badge1:'광합성 과정 영상', badge2:'장면 정리', sceneLabel:'장면',
+    playHint:'▶ 재생 버튼을 눌러서 광합성 과정을 단계별로 살펴봐요!',
+    scenes:['☀️ 햇빛이 잎에 닿아요','💧 뿌리가 물을 흡수해요','💨 기공으로 이산화탄소가 들어와요','🌿 엽록체에서 광합성이 시작돼요','🌬️ 산소가 방출돼요','🎉 식물이 쑥쑥 자라요'],
+  };
+  T.ko.c2={
+    title:'광합성 시뮬레이션', sub:'슬라이더를 조작해서 직접 실험해봐요!', step:'3단계 · 실험',
+    badge1:'직접 실험하기', badge2:'관찰 포인트',
+    sun:'☀️ 햇빛', water:'💧 물', co2:'💨 이산화탄소',
+    out1:'광합성 속도', out2:'산소 생산량', out3:'식물 건강도',
+    simLabel:'광합성:', stressed:'😢 식물이 힘들어요!',
+    obs:['☀️ 햇빛 슬라이더를 0으로 낮추면 광합성이 <strong>완전히 멈춰요!</strong>','💧 물이 부족하면 잎이 <strong>노랗게 시들어요.</strong>','🌿 세 가지 재료가 모두 충분할 때 광합성이 <strong>가장 활발해요!</strong>'],
+  };
+  T.ko.c3={
+    title:'심화 탐구', sub:'광합성의 더 깊은 비밀을 알아봐요!', step:'4단계 · 심화',
+    badge1:'엽록체와 엽록소', badge2:'광합성 화학 공식', badge3:'신기한 광합성 사실',
+    chlp:'엽록체', chlpDesc:'잎 세포 안에 있는 초록색 알갱이예요. 광합성이 여기서 일어나요!',
+    chll:'엽록소', chllDesc:'햇빛 에너지를 흡수하는 초록색 색소예요. 잎이 초록색인 이유!',
+    formula:'6CO₂ + 6H₂O + 빛에너지 → C₆H₁₂O₆ + 6O₂',
+    formulaSub:'이산화탄소 6개 + 물 6개 + 빛 → 포도당 1개 + 산소 6개',
+    facts:['<strong>지구의 산소</strong>는 대부분 식물과 바다의 조류(algae)가 광합성을 해서 만들어요!','<strong>가을에 잎이 빨개지는 이유</strong>: 엽록소가 분해되면 숨어있던 빨간·노란 색소가 드러나요.','<strong>깊은 바다 속</strong>에는 햇빛이 없어서 광합성을 하는 식물이 살 수 없어요.','<strong>선인장</strong>은 물이 매우 적어도 특수한 광합성 방법(CAM)으로 살아요!'],
+  };
+  T.ko.qNum='문제'; T.ko.qNext='다음 문제 →'; T.ko.qFinish='결과 보기 🎉';
+  T.ko.feedCorrect='✅ 정답이에요! '; T.ko.feedWrong='❌ ';
+  T.ko.topicTips={
+    '재료':'광합성의 3가지 재료는 햇빛, 물, 이산화탄소예요!',
+    '결과':'광합성의 결과로 포도당과 산소가 만들어져요!',
+    '장소':'엽록체에서 광합성이 일어나요!',
+    '기공':'기공은 잎에 있는 작은 구멍으로 이산화탄소가 들어와요!',
+    '공식':'6CO₂+6H₂O+빛→C₆H₁₂O₆+6O₂',
+    '엽록소':'엽록소가 햇빛 에너지를 흡수해요!',
+  };
+  T.ko.quizData=[
+    [
+      {q:'광합성에 필요한 것이 아닌 것은?',opts:['햇빛','물','이산화탄소','바람'],ans:3,exp:'광합성에는 햇빛, 물, 이산화탄소가 필요해요. 바람은 필요 없어요!',topic:'재료'},
+      {q:'광합성이 일어나는 곳은?',opts:['뿌리','줄기','잎','꽃'],ans:2,exp:'광합성은 주로 잎에서 일어나요! 잎에 엽록체가 가장 많아요.',topic:'장소'},
+      {q:'광합성의 결과로 만들어지는 것은?',opts:['물','이산화탄소','포도당과 산소','질소'],ans:2,exp:'광합성으로 포도당(영양분)과 산소가 만들어져요!',topic:'결과'},
+    ],
+    [
+      {q:'물은 식물의 어느 부분에서 흡수되나요?',opts:['잎','꽃','뿌리','줄기'],ans:2,exp:'물은 뿌리에서 흡수되어 줄기를 통해 잎까지 올라가요!',topic:'재료'},
+      {q:'이산화탄소는 어디로 들어오나요?',opts:['뿌리','기공','꽃잎','줄기'],ans:1,exp:'이산화탄소는 잎의 기공(작은 구멍)을 통해 들어와요!',topic:'기공'},
+      {q:'애니메이션에서 몇 개의 장면이 나왔나요?',opts:['4개','5개','6개','7개'],ans:2,exp:'햇빛→물→CO₂→엽록체→산소→성장, 총 6개의 장면이에요!',topic:'결과'},
+    ],
+    [
+      {q:'햇빛을 0%로 하면 어떻게 되나요?',opts:['광합성이 빨라진다','광합성이 멈춘다','물이 많아진다','산소가 늘어난다'],ans:1,exp:'햇빛이 없으면 에너지원이 없어서 광합성이 완전히 멈춰요!',topic:'재료'},
+      {q:'물이 부족하면 잎은 어떻게 되나요?',opts:['빨개진다','파래진다','노랗게 시든다','커진다'],ans:2,exp:'물이 부족하면 엽록소가 분해되어 잎이 노랗게 시들어요.',topic:'재료'},
+      {q:'광합성이 가장 활발할 때는?',opts:['햇빛만 충분할 때','물만 충분할 때','세 재료가 모두 충분할 때','재료가 하나도 없을 때'],ans:2,exp:'햇빛, 물, 이산화탄소 세 가지가 모두 충분해야 광합성이 가장 활발해요!',topic:'재료'},
+    ],
+    [
+      {q:'엽록체가 있는 곳은?',opts:['뿌리 세포','잎 세포','줄기 세포','꽃 세포'],ans:1,exp:'엽록체는 주로 잎 세포 안에 있어요! 여기서 광합성이 일어나요.',topic:'장소'},
+      {q:'광합성의 화학 공식에서 필요한 분자 수는?',opts:['CO₂ 6개, H₂O 6개','CO₂ 3개, H₂O 3개','CO₂ 12개, H₂O 6개','CO₂ 6개, H₂O 12개'],ans:0,exp:'6CO₂ + 6H₂O + 빛에너지 → C₆H₁₂O₆ + 6O₂ 이에요!',topic:'공식'},
+      {q:'잎이 초록색인 이유는?',opts:['물 때문에','엽록소 때문에','햇빛 때문에','이산화탄소 때문에'],ans:1,exp:'엽록소라는 초록색 색소가 햇빛을 흡수하기 때문에 잎이 초록색이에요!',topic:'엽록소'},
+    ],
+  ];
+
+  // ── ENGLISH ──
+  T.en.c0={
+    title:'What is Photosynthesis?', sub:'Plants make their own food through an amazing process!', step:'Step 1 · Concept',
+    badge1:'Key Concept', badge2:'3 Ingredients', badge3:'Results', badge4:'Formula',
+    intro:'<strong style="color:var(--dg);">Photosynthesis</strong> is how plants use <span style="color:#e67e22;font-weight:700;">sunlight</span> energy to turn <span style="color:#3498db;font-weight:700;">water (H₂O)</span> and <span style="color:#8e44ad;font-weight:700;">carbon dioxide (CO₂)</span> into their own <strong>food (glucose)</strong>! 🌿',
+    sun:'Sunlight', sunDesc:'The energy source for photosynthesis. Without light, it stops!',
+    water:'Water (H₂O)', waterDesc:'Absorbed by roots and carried up to leaves.',
+    co2:'Carbon Dioxide (CO₂)', co2Desc:'Enters through tiny holes in leaves called stomata.',
+    glucose:'Glucose (Food)', glucoseDesc:'The plant\'s food! Used to grow and make fruit.',
+    oxygen:'Oxygen (O₂)', oxygenDesc:'The air we breathe! Plants make it for us.',
+    formula1:'💧 Water + 💨 CO₂ + ☀️ Sunlight', formula2:'🍬 Glucose + 🌬️ Oxygen',
+  };
+  T.en.c1={
+    title:'Photosynthesis Process Animation', sub:'Watch the process step by step!', step:'Step 2 · Video',
+    badge1:'Process Video', badge2:'Scene Summary', sceneLabel:'Scene',
+    playHint:'▶ Press play to watch the photosynthesis process step by step!',
+    scenes:['☀️ Sunlight hits the leaf','💧 Roots absorb water','💨 CO₂ enters through stomata','🌿 Photosynthesis starts in chloroplast','🌬️ Oxygen is released','🎉 Plant grows!'],
+  };
+  T.en.c2={
+    title:'Photosynthesis Simulation', sub:'Use the sliders to experiment!', step:'Step 3 · Experiment',
+    badge1:'Hands-on Experiment', badge2:'Observation Points',
+    sun:'☀️ Sunlight', water:'💧 Water', co2:'💨 CO₂',
+    out1:'Photosynthesis Rate', out2:'O₂ Production', out3:'Plant Health',
+    simLabel:'Photosynthesis:', stressed:'😢 Plant is struggling!',
+    obs:['☀️ Set sunlight to 0 — photosynthesis <strong>completely stops!</strong>','💧 Low water makes leaves <strong>turn yellow.</strong>','🌿 All 3 ingredients full = <strong>most active</strong> photosynthesis!'],
+  };
+  T.en.c3={
+    title:'Deep Dive', sub:'Discover the deeper secrets of photosynthesis!', step:'Step 4 · Advanced',
+    badge1:'Chloroplast & Chlorophyll', badge2:'Chemical Formula', badge3:'Amazing Facts',
+    chlp:'Chloroplast', chlpDesc:'Green structures inside leaf cells. This is where photosynthesis happens!',
+    chll:'Chlorophyll', chllDesc:'Green pigment that absorbs sunlight. It\'s why leaves are green!',
+    formula:'6CO₂ + 6H₂O + Light Energy → C₆H₁₂O₆ + 6O₂',
+    formulaSub:'6 CO₂ + 6 H₂O + Light → 1 Glucose + 6 O₂',
+    facts:['Most of <strong>Earth\'s oxygen</strong> is made by plants and ocean algae!','<strong>Why leaves turn red in autumn:</strong> Chlorophyll breaks down, revealing hidden red & yellow pigments.','<strong>Deep in the ocean</strong> there\'s no sunlight, so plants can\'t survive.','<strong>Cacti</strong> use a special method (CAM) to photosynthesize with very little water!'],
+  };
+  T.en.qNum='Q'; T.en.qNext='Next →'; T.en.qFinish='See Results 🎉';
+  T.en.feedCorrect='✅ Correct! '; T.en.feedWrong='❌ ';
+  T.en.topicTips={
+    'ingredients':'The 3 ingredients are sunlight, water, and CO₂!',
+    'results':'Photosynthesis produces glucose and oxygen!',
+    'location':'Photosynthesis happens in the chloroplast!',
+    'stomata':'Stomata are tiny holes in leaves where CO₂ enters!',
+    'formula':'6CO₂+6H₂O+Light→C₆H₁₂O₆+6O₂',
+    'chlorophyll':'Chlorophyll absorbs sunlight energy!',
+  };
+  T.en.quizData=[
+    [
+      {q:'Which is NOT needed for photosynthesis?',opts:['Sunlight','Water','Carbon Dioxide','Wind'],ans:3,exp:'Photosynthesis needs sunlight, water, and CO₂. Wind is not needed!',topic:'ingredients'},
+      {q:'Where does photosynthesis mainly happen?',opts:['Roots','Stem','Leaves','Flowers'],ans:2,exp:'Photosynthesis mainly happens in leaves, where most chloroplasts are!',topic:'location'},
+      {q:'What does photosynthesis produce?',opts:['Water','Carbon dioxide','Glucose and Oxygen','Nitrogen'],ans:2,exp:'Photosynthesis produces glucose (food) and oxygen!',topic:'results'},
+    ],
+    [
+      {q:'Which part absorbs water from soil?',opts:['Leaves','Flowers','Roots','Stem'],ans:2,exp:'Roots absorb water from the soil and send it up to the leaves!',topic:'ingredients'},
+      {q:'How does CO₂ enter the leaf?',opts:['Roots','Stomata','Petals','Stem'],ans:1,exp:'CO₂ enters through stomata — tiny holes in the leaf surface!',topic:'stomata'},
+      {q:'How many scenes were in the animation?',opts:['4','5','6','7'],ans:2,exp:'Sunlight→Water→CO₂→Chloroplast→Oxygen→Growth = 6 scenes!',topic:'results'},
+    ],
+    [
+      {q:'What happens when sunlight = 0%?',opts:['Photosynthesis speeds up','Photosynthesis stops','Water increases','Oxygen increases'],ans:1,exp:'Without sunlight there\'s no energy source, so photosynthesis completely stops!',topic:'ingredients'},
+      {q:'What happens to leaves when water is low?',opts:['Turn red','Turn blue','Turn yellow and wilt','Grow bigger'],ans:2,exp:'Without enough water, chlorophyll breaks down and leaves turn yellow.',topic:'ingredients'},
+      {q:'When is photosynthesis most active?',opts:['Only sunlight is high','Only water is high','All 3 ingredients are high','No ingredients at all'],ans:2,exp:'All 3 — sunlight, water, and CO₂ — must be available for maximum photosynthesis!',topic:'ingredients'},
+    ],
+    [
+      {q:'Where are chloroplasts found?',opts:['Root cells','Leaf cells','Stem cells','Flower cells'],ans:1,exp:'Chloroplasts are mainly in leaf cells — that\'s where photosynthesis happens!',topic:'location'},
+      {q:'In the chemical formula, how many CO₂ molecules are needed?',opts:['6','3','12','9'],ans:0,exp:'6CO₂ + 6H₂O + Light → C₆H₁₂O₆ + 6O₂',topic:'formula'},
+      {q:'Why are leaves green?',opts:['Because of water','Because of chlorophyll','Because of sunlight','Because of CO₂'],ans:1,exp:'Chlorophyll is a green pigment that absorbs sunlight — that\'s why leaves are green!',topic:'chlorophyll'},
+    ],
+  ];
+
+  // ── SWAHILI ──
+  T.sw.c0={
+    title:'Usanisinuru ni Nini?', sub:'Mimea hutengeneza chakula chao wenyewe!', step:'Hatua 1 · Dhana',
+    badge1:'Dhana Muhimu', badge2:'Viungo 3 vya Usanisinuru', badge3:'Matokeo', badge4:'Fomula',
+    intro:'<strong style="color:var(--dg);">Usanisinuru</strong> ni jinsi mimea inavyotumia <span style="color:#e67e22;font-weight:700;">nishati ya jua</span> kubadilisha <span style="color:#3498db;font-weight:700;">maji (H₂O)</span> na <span style="color:#8e44ad;font-weight:700;">dioksidi kaboni (CO₂)</span> kuwa <strong>chakula (glukosi)</strong>! 🌿',
+    sun:'Jua', sunDesc:'Chanzo cha nishati. Bila jua, usanisinuru hauwezekani!',
+    water:'Maji (H₂O)', waterDesc:'Yanafyonzwa na mizizi na kupanda hadi majani.',
+    co2:'Dioksidi Kaboni (CO₂)', co2Desc:'Huingia kupitia matundu madogo ya majani (stomata).',
+    glucose:'Glukosi (Chakula)', glucoseDesc:'Chakula cha mmea! Husaidia kukua na kutoa matunda.',
+    oxygen:'Oksijeni (O₂)', oxygenDesc:'Hewa tunayopumua! Mimea inafanya kwa ajili yetu.',
+    formula1:'💧 Maji + 💨 CO₂ + ☀️ Jua', formula2:'🍬 Glukosi + 🌬️ Oksijeni',
+  };
+  T.sw.c1={
+    title:'Mchakato wa Usanisinuru', sub:'Tazama hatua kwa hatua!', step:'Hatua 2 · Video',
+    badge1:'Video ya Mchakato', badge2:'Muhtasari wa Matukio', sceneLabel:'Tukio',
+    playHint:'▶ Bonyeza kucheza kuona mchakato wa usanisinuru!',
+    scenes:['☀️ Jua linafikia jani','💧 Mizizi inafyonza maji','💨 CO₂ inaingia kupitia stomata','🌿 Usanisinuru unaanza kwenye kloropilasti','🌬️ Oksijeni inatolewa','🎉 Mmea unakua!'],
+  };
+  T.sw.c2={
+    title:'Uigaji wa Usanisinuru', sub:'Tumia vishale kufanya majaribio!', step:'Hatua 3 · Majaribio',
+    badge1:'Majaribio ya Mikono', badge2:'Mambo ya Kuchunguza',
+    sun:'☀️ Jua', water:'💧 Maji', co2:'💨 CO₂',
+    out1:'Kasi ya Usanisinuru', out2:'Uzalishaji wa O₂', out3:'Afya ya Mmea',
+    simLabel:'Usanisinuru:', stressed:'😢 Mmea unateseka!',
+    obs:['☀️ Punguza jua hadi 0 — usanisinuru <strong>unasimama kabisa!</strong>','💧 Maji kidogo hufanya majani <strong>kugeuka njano.</strong>','🌿 Viungo vyote 3 vya kutosha = usanisinuru <strong>unaofanya kazi zaidi!</strong>'],
+  };
+  T.sw.c3={
+    title:'Uchunguzi wa Kina', sub:'Gundua siri za kina za usanisinuru!', step:'Hatua 4 · Hali ya Juu',
+    badge1:'Kloropilasti na Klorofili', badge2:'Fomula ya Kemikali', badge3:'Ukweli wa Ajabu',
+    chlp:'Kloropilasti', chlpDesc:'Miundo ya kijani ndani ya seli za majani. Hapa ndipo usanisinuru hufanyika!',
+    chll:'Klorofili', chllDesc:'Rangi ya kijani inayofyonza nishati ya jua. Ndiyo sababu majani ni ya kijani!',
+    formula:'6CO₂ + 6H₂O + Nishati ya Mwanga → C₆H₁₂O₆ + 6O₂',
+    formulaSub:'CO₂ 6 + H₂O 6 + Mwanga → Glukosi 1 + O₂ 6',
+    facts:['<strong>Oksijeni nyingi duniani</strong> inafanywa na mimea na mwani wa baharini!','<strong>Majani kugeuka nyekundu vuli:</strong> Klorofili inayeyuka, ikifunua rangi za njano na nyekundu.','<strong>Bahari nzito</strong> haina jua, kwa hiyo mimea haiwezi kuishi hapo.','<strong>Mikakasi</strong> hutumia njia maalum (CAM) kufanya usanisinuru na maji kidogo sana!'],
+  };
+  T.sw.qNum='S'; T.sw.qNext='Ifuatayo →'; T.sw.qFinish='Ona Matokeo 🎉';
+  T.sw.feedCorrect='✅ Sahihi! '; T.sw.feedWrong='❌ ';
+  T.sw.topicTips={
+    'viungo':'Viungo 3 ni jua, maji, na CO₂!','matokeo':'Usanisinuru hutoa glukosi na oksijeni!',
+    'mahali':'Usanisinuru hufanyika kwenye kloropilasti!','stomata':'Stomata ni matundu madogo ambapo CO₂ huingia!',
+    'fomula':'6CO₂+6H₂O+Mwanga→C₆H₁₂O₆+6O₂','klorofili':'Klorofili inafyonza nishati ya jua!',
+  };
+  T.sw.quizData=[
+    [
+      {q:'Kipi HAKIHITAJIKI kwa usanisinuru?',opts:['Jua','Maji','Dioksidi Kaboni','Upepo'],ans:3,exp:'Usanisinuru unahitaji jua, maji, na CO₂. Upepo hauhitajiki!',topic:'viungo'},
+      {q:'Usanisinuru hufanyika wapi?',opts:['Mizizi','Shina','Majani','Maua'],ans:2,exp:'Usanisinuru hufanyika hasa majani, ambapo kloropilasti nyingi zipo!',topic:'mahali'},
+      {q:'Usanisinuru unazalisha nini?',opts:['Maji','Dioksidi Kaboni','Glukosi na Oksijeni','Nitrojeni'],ans:2,exp:'Usanisinuru unazalisha glukosi (chakula) na oksijeni!',topic:'matokeo'},
+    ],
+    [
+      {q:'Sehemu gani inayofyonza maji kutoka ardhini?',opts:['Majani','Maua','Mizizi','Shina'],ans:2,exp:'Mizizi hufyonza maji kutoka udongoni na kuyapeleka majani!',topic:'viungo'},
+      {q:'CO₂ huingiaje kwenye jani?',opts:['Mizizi','Stomata','Petali','Shina'],ans:1,exp:'CO₂ huingia kupitia stomata — matundu madogo kwenye uso wa jani!',topic:'stomata'},
+      {q:'Matukio mangapi yalikuwa kwenye uhuishaji?',opts:['4','5','6','7'],ans:2,exp:'Jua→Maji→CO₂→Kloropilasti→Oksijeni→Ukuaji = matukio 6!',topic:'matokeo'},
+    ],
+    [
+      {q:'Nini kinatokea jua = 0%?',opts:['Usanisinuru unaharakishwa','Usanisinuru unasimama','Maji yanaongezeka','Oksijeni inaongezeka'],ans:1,exp:'Bila jua hakuna chanzo cha nishati, hivyo usanisinuru unasimama kabisa!',topic:'viungo'},
+      {q:'Majani yanafanyika nini maji ynapopungua?',opts:['Nyekundu','Bluu','Njano na kunyauka','Kukua zaidi'],ans:2,exp:'Bila maji ya kutosha, klorofili inayeyuka na majani kugeuka njano.',topic:'viungo'},
+      {q:'Usanisinuru unafanya kazi zaidi lini?',opts:['Jua tu juu','Maji tu juu','Viungo vyote 3 juu','Hakuna viungo'],ans:2,exp:'Viungo vyote 3 lazima viwepo kwa usanisinuru wa juu!',topic:'viungo'},
+    ],
+    [
+      {q:'Kloropilasti ziko wapi?',opts:['Seli za mizizi','Seli za majani','Seli za shina','Seli za maua'],ans:1,exp:'Kloropilasti ziko hasa kwenye seli za majani — hapa usanisinuru hufanyika!',topic:'mahali'},
+      {q:'Katika fomula ya kemikali, CO₂ ngapi zinahitajika?',opts:['6','3','12','9'],ans:0,exp:'6CO₂ + 6H₂O + Mwanga → C₆H₁₂O₆ + 6O₂',topic:'fomula'},
+      {q:'Kwa nini majani ni ya kijani?',opts:['Kwa sababu ya maji','Kwa sababu ya klorofili','Kwa sababu ya jua','Kwa sababu ya CO₂'],ans:1,exp:'Klorofili ni rangi ya kijani inayofyonza jua — ndiyo sababu majani ni ya kijani!',topic:'klorofili'},
+    ],
+  ];
+
+  // ── KHMER ──
+  T.km.c0={
+    title:'រូបសំយោគគឺជាអ្វី?', sub:'រុក្ខជាតិផលិតអាហាររបស់ខ្លួន!', step:'ជំហានទី 1 · គំនិត',
+    badge1:'គំនិតសំខាន់', badge2:'គ្រឿងផ្សំ 3 យ៉ាង', badge3:'លទ្ធផល', badge4:'រូបមន្ត',
+    intro:'<strong style="color:var(--dg);">រូបសំយោគ</strong> គឺជាដំណើរការដែលរុក្ខជាតិប្រើ<span style="color:#e67e22;font-weight:700;">ពន្លឺព្រះអាទិត្យ</span>ដើម្បីបំប្លែង<span style="color:#3498db;font-weight:700;">ទឹក (H₂O)</span> និង<span style="color:#8e44ad;font-weight:700;">二氧化碳 (CO₂)</span> ទៅជា<strong>ចំណីអាហារ (ស្ករ)</strong>! 🌿',
+    sun:'ពន្លឺព្រះអាទិត្យ', sunDesc:'ប្រភពថាមពល។ គ្មានពន្លឺ គ្មានរូបសំយោគ!',
+    water:'ទឹក (H₂O)', waterDesc:'ស្រូបដោយឫសសាក និងបញ្ជូនទៅស្លឹក។',
+    co2:'កាបូនឌីអុកស៊ីត (CO₂)', co2Desc:'ចូលតាមមុខរន្ធតូចៗនៅក្នុងស្លឹក (stomata)។',
+    glucose:'ស្ករ (អាហារ)', glucoseDesc:'អាហាររបស់រុក្ខជាតិ! ប្រើដើម្បីដុះធំ ផ្លែ។',
+    oxygen:'អុកស៊ីសែន (O₂)', oxygenDesc:'ខ្យល់ដែលយើងដកដង្ហើម! រុក្ខជាតិផលិតឱ្យយើង។',
+    formula1:'💧 ទឹក + 💨 CO₂ + ☀️ ពន្លឺ', formula2:'🍬 ស្ករ + 🌬️ អុកស៊ីសែន',
+  };
+  T.km.c1={
+    title:'ចលនារូបសំយោគ', sub:'មើលដំណើរការជំហានម្តងៗ!', step:'ជំហានទី 2 · វីដេអូ',
+    badge1:'វីដេអូដំណើរការ', badge2:'សង្ខេបឈុត', sceneLabel:'ឈុត',
+    playHint:'▶ ចុចលេងដើម្បីមើលដំណើរការរូបសំយោគ!',
+    scenes:['☀️ ពន្លឺព្រះអាទិត្យ ប៉ះស្លឹក','💧 ឫសសាក ស្រូបទឹក','💨 CO₂ ចូលតាម stomata','🌿 រូបសំយោគចាប់ផ្តើមនៅ chloroplast','🌬️ អុកស៊ីសែន ត្រូវបានបញ្ចេញ','🎉 រុក្ខជាតិ ដុះធំ!'],
+  };
+  T.km.c2={
+    title:'ការក្លែងធ្វើរូបសំយោគ', sub:'ប្រើរបារ slide ដើម្បីពិសោធន៍!', step:'ជំហានទី 3 · ពិសោធន៍',
+    badge1:'ពិសោធន៍ដោយដៃ', badge2:'ចំណុចសង្កេត',
+    sun:'☀️ ពន្លឺ', water:'💧 ទឹក', co2:'💨 CO₂',
+    out1:'អត្រារូបសំយោគ', out2:'ផលិតកម្ម O₂', out3:'សុខភាពរុក្ខជាតិ',
+    simLabel:'រូបសំយោគ:', stressed:'😢 រុក្ខជាតិ ខ្សោយ!',
+    obs:['☀️ កំណត់ពន្លឺ 0 — រូបសំយោគ <strong>ឈប់ទាំងស្រុង!</strong>','💧 ទឹកតិច ធ្វើឱ្យស្លឹក <strong>ប្រែទៅលឿង។</strong>','🌿 គ្រឿងផ្សំ 3  យ៉ាងគ្រប់គ្រាន់ = រូបសំយោគ <strong>សកម្មជាងគេ!</strong>'],
+  };
+  T.km.c3={
+    title:'ស្វែងយល់ជ្រៅ', sub:'រកឃើញអាថ៌កំបាំងជ្រៅរបស់រូបសំយោគ!', step:'ជំហានទី 4 · កម្រិតខ្ពស់',
+    badge1:'Chloroplast & Chlorophyll', badge2:'រូបមន្តគីមី', badge3:'ការពិតអស្ចារ្យ',
+    chlp:'Chloroplast', chlpDesc:'រចនាសម្ព័ន្ធបៃតងនៅក្នុងកោសិកាស្លឹក។ ទីនេះជាកន្លែងរូបសំយោគ!',
+    chll:'Chlorophyll', chllDesc:'សារធាតុពណ៌បៃតងស្រូបថាមពលពន្លឺ។ នោះជាមូលហេតុស្លឹកបៃតង!',
+    formula:'6CO₂ + 6H₂O + ថាមពលពន្លឺ → C₆H₁₂O₆ + 6O₂',
+    formulaSub:'CO₂ 6 + H₂O 6 + ពន្លឺ → ស្ករ 1 + O₂ 6',
+    facts:['<strong>អុកស៊ីសែនភាគច្រើននៅលើផែនដី</strong> ត្រូវបានផលិតដោយរុក្ខជាតិ!','<strong>ស្លឹកប្រែក្រហមនៅរដូវស្លឹកឈើជ្រុះ:</strong> Chlorophyll រំលាយ ឱ្យឃើញពណ៌លឿង-ក្រហម។','<strong>ជ្រៅក្នុងសមុទ្រ</strong> គ្មានពន្លឺ ដូច្នេះរុក្ខជាតិមិនអាចរស់នៅ។','<strong>អំពៅ</strong> ប្រើវិធីពិសេស (CAM) ដើម្បីរូបសំយោគជាមួយទឹកតិចណាស់!'],
+  };
+  T.km.qNum='សំណួរ'; T.km.qNext='បន្ទាប់ →'; T.km.qFinish='មើលលទ្ធផល 🎉';
+  T.km.feedCorrect='✅ ត្រឹមត្រូវ! '; T.km.feedWrong='❌ ';
+  T.km.topicTips={
+    'គ្រឿងផ្សំ':'គ្រឿងផ្សំ 3 គឺ ពន្លឺ ទឹក CO₂!','លទ្ធផល':'រូបសំយោគផលិត ស្ករ និងអុកស៊ីសែន!',
+    'ទីតាំង':'រូបសំយោគកើតឡើងនៅ chloroplast!','stomata':'Stomata ជា រន្ធតូចៗ ដែល CO₂ ចូល!',
+    'រូបមន្ត':'6CO₂+6H₂O+ពន្លឺ→C₆H₁₂O₆+6O₂','chlorophyll':'Chlorophyll ស្រូបថាមពលពន្លឺ!',
+  };
+  T.km.quizData=[
+    [
+      {q:'អ្វីដែល មិន ត្រូវការសម្រាប់រូបសំយោគ?',opts:['ពន្លឺ','ទឹក','កាបូនឌីអុកស៊ីត','ខ្យល់'],ans:3,exp:'រូបសំយោគត្រូវការ ពន្លឺ ទឹក CO₂។ ខ្យល់មិនចាំបាច់!',topic:'គ្រឿងផ្សំ'},
+      {q:'រូបសំយោគ កើតឡើងនៅឯណា?',opts:['ឫស','ដើម','ស្លឹក','ផ្កា'],ans:2,exp:'រូបសំយោគ ភាគច្រើន កើតឡើងនៅ ស្លឹក ដែលមាន chloroplast ច្រើន!',topic:'ទីតាំង'},
+      {q:'រូបសំយោគ ផលិតអ្វី?',opts:['ទឹក','CO₂','ស្ករ និងអុកស៊ីសែន','ចំហាយទឹក'],ans:2,exp:'រូបសំយោគ ផលិត ស្ករ (អាហារ) និង អុកស៊ីសែន!',topic:'លទ្ធផល'},
+    ],
+    [
+      {q:'ផ្នែកណា ស្រូបទឹក ពីដី?',opts:['ស្លឹក','ផ្កា','ឫស','ដើម'],ans:2,exp:'ឫសសាក ស្រូបទឹក ពីដី ហើយបញ្ជូនទៅស្លឹក!',topic:'គ្រឿងផ្សំ'},
+      {q:'CO₂ ចូល ស្លឹក តាមដំណើរ?',opts:['ឫស','Stomata','ផ្កា','ដើម'],ans:1,exp:'CO₂ ចូល តាម stomata — រន្ធតូចៗ នៅ ស្លឹក!',topic:'stomata'},
+      {q:'ចលនា មានឈុតប៉ុន្មាន?',opts:['4','5','6','7'],ans:2,exp:'ពន្លឺ→ទឹក→CO₂→Chloroplast→O₂→ដុះធំ = 6 ឈុត!',topic:'លទ្ធផល'},
+    ],
+    [
+      {q:'ពន្លឺ = 0% អ្វី កើតឡើង?',opts:['រូបសំយោគ លឿន','រូបសំយោគ ឈប់','ទឹក កើន','O₂ កើន'],ans:1,exp:'គ្មានពន្លឺ គ្មានថាមពល ដូច្នេះ រូបសំយោគ ឈប់ទាំងស្រុង!',topic:'គ្រឿងផ្សំ'},
+      {q:'ទឹក តិច ស្លឹក ប្រែ?',opts:['ក្រហម','ខៀវ','លឿង ស្វិត','ធំ'],ans:2,exp:'ទឹក មិនគ្រប់ chlorophyll រំលាយ ស្លឹក ប្រែលឿង។',topic:'គ្រឿងផ្សំ'},
+      {q:'រូបសំយោគ សកម្ម ជាងគេ នៅពេល?',opts:['ពន្លឺ តែ ខ្ពស់','ទឹក តែ ខ្ពស់','គ្រឿងផ្សំ 3 ខ្ពស់','គ្មាន គ្រឿងផ្សំ'],ans:2,exp:'គ្រឿងផ្សំ 3 ទាំងអស់ ត្រូវ តែ ពេញ ដើម្បី រូបសំយោគ ខ្ពស់!',topic:'គ្រឿងផ្សំ'},
+    ],
+    [
+      {q:'Chloroplast ស្ថិតនៅឯណា?',opts:['កោសិកាឫស','កោសិកាស្លឹក','កោសិកាដើម','កោសិកាផ្កា'],ans:1,exp:'Chloroplast ភាគច្រើននៅ កោសិកាស្លឹក — ទីនេះ រូបសំយោគ!',topic:'ទីតាំង'},
+      {q:'CO₂ ប៉ុន្មានម៉ូលេគុល ក្នុងរូបមន្ត?',opts:['6','3','12','9'],ans:0,exp:'6CO₂ + 6H₂O + ពន្លឺ → C₆H₁₂O₆ + 6O₂',topic:'រូបមន្ត'},
+      {q:'ហេតុអ្វី ស្លឹក ពណ៌ បៃតង?',opts:['ដោយសារ ទឹក','ដោយសារ chlorophyll','ដោយសារ ពន្លឺ','ដោយសារ CO₂'],ans:1,exp:'Chlorophyll ជា ពណ៌ បៃតង ស្រូប ពន្លឺ — ហើយ ស្លឹក ពណ៌ បៃតង!',topic:'chlorophyll'},
+    ],
+  ];
+
+  // ── HINDI ──
+  T.hi.c0={
+    title:'प्रकाश संश्लेषण क्या है?', sub:'पौधे खुद अपना खाना बनाते हैं!', step:'चरण 1 · अवधारणा',
+    badge1:'मुख्य अवधारणा', badge2:'3 सामग्रियाँ', badge3:'परिणाम', badge4:'सूत्र',
+    intro:'<strong style="color:var(--dg);">प्रकाश संश्लेषण</strong> वह प्रक्रिया है जिसमें पौधे <span style="color:#e67e22;font-weight:700;">सूर्य प्रकाश</span> की ऊर्जा से <span style="color:#3498db;font-weight:700;">पानी (H₂O)</span> और <span style="color:#8e44ad;font-weight:700;">कार्बन डाइऑक्साइड (CO₂)</span> को <strong>भोजन (ग्लूकोज़)</strong> में बदलते हैं! 🌿',
+    sun:'सूर्य प्रकाश', sunDesc:'ऊर्जा का स्रोत। बिना प्रकाश के प्रकाश संश्लेषण नहीं होता!',
+    water:'पानी (H₂O)', waterDesc:'जड़ों से अवशोषित होता है और पत्तियों तक पहुँचता है।',
+    co2:'कार्बन डाइऑक्साइड (CO₂)', co2Desc:'पत्तियों के रंध्र (stomata) से अंदर आता है।',
+    glucose:'ग्लूकोज़ (भोजन)', glucoseDesc:'पौधे का खाना! इससे वो बढ़ते हैं और फल देते हैं।',
+    oxygen:'ऑक्सीजन (O₂)', oxygenDesc:'वह हवा जो हम साँस लेते हैं! पौधे हमारे लिए बनाते हैं।',
+    formula1:'💧 पानी + 💨 CO₂ + ☀️ सूर्य प्रकाश', formula2:'🍬 ग्लूकोज़ + 🌬️ ऑक्सीजन',
+  };
+  T.hi.c1={
+    title:'प्रकाश संश्लेषण प्रक्रिया एनिमेशन', sub:'चरण-दर-चरण देखें!', step:'चरण 2 · वीडियो',
+    badge1:'प्रक्रिया वीडियो', badge2:'दृश्य सारांश', sceneLabel:'दृश्य',
+    playHint:'▶ प्रकाश संश्लेषण की प्रक्रिया देखने के लिए चलाएँ!',
+    scenes:['☀️ सूर्य प्रकाश पत्ती पर पड़ता है','💧 जड़ें पानी सोखती हैं','💨 CO₂ रंध्र से अंदर आती है','🌿 क्लोरोप्लास्ट में प्रकाश संश्लेषण शुरू','🌬️ ऑक्सीजन निकलती है','🎉 पौधा बढ़ता है!'],
+  };
+  T.hi.c2={
+    title:'प्रकाश संश्लेषण सिमुलेशन', sub:'स्लाइडर से प्रयोग करो!', step:'चरण 3 · प्रयोग',
+    badge1:'हाथों से प्रयोग', badge2:'अवलोकन बिंदु',
+    sun:'☀️ सूर्य प्रकाश', water:'💧 पानी', co2:'💨 CO₂',
+    out1:'प्रकाश संश्लेषण दर', out2:'O₂ उत्पादन', out3:'पौधे का स्वास्थ्य',
+    simLabel:'प्रकाश संश्लेषण:', stressed:'😢 पौधा कमज़ोर है!',
+    obs:['☀️ प्रकाश 0 करें — प्रकाश संश्लेषण <strong>पूरी तरह रुक जाता है!</strong>','💧 पानी कम हो तो पत्तियाँ <strong>पीली पड़ जाती हैं।</strong>','🌿 तीनों सामग्री पर्याप्त = <strong>सबसे सक्रिय</strong> प्रकाश संश्लेषण!'],
+  };
+  T.hi.c3={
+    title:'गहन अध्ययन', sub:'प्रकाश संश्लेषण के गहरे रहस्य जानें!', step:'चरण 4 · उन्नत',
+    badge1:'क्लोरोप्लास्ट और क्लोरोफिल', badge2:'रासायनिक सूत्र', badge3:'अद्भुत तथ्य',
+    chlp:'क्लोरोप्लास्ट', chlpDesc:'पत्ती की कोशिकाओं में हरी संरचनाएँ। यहीं प्रकाश संश्लेषण होता है!',
+    chll:'क्लोरोफिल', chllDesc:'हरा वर्णक जो सूर्य प्रकाश अवशोषित करता है। इसीलिए पत्तियाँ हरी होती हैं!',
+    formula:'6CO₂ + 6H₂O + प्रकाश ऊर्जा → C₆H₁₂O₆ + 6O₂',
+    formulaSub:'6 CO₂ + 6 H₂O + प्रकाश → 1 ग्लूकोज़ + 6 O₂',
+    facts:['<strong>पृथ्वी की अधिकांश ऑक्सीजन</strong> पौधों और समुद्री शैवाल से बनती है!','<strong>पत्तियाँ शरद ऋतु में लाल क्यों होती हैं:</strong> क्लोरोफिल टूटता है, छुपे पीले-लाल वर्णक दिखते हैं।','<strong>गहरे समुद्र में</strong> सूर्य प्रकाश नहीं पहुँचता, इसलिए पौधे नहीं जी सकते।','<strong>कैक्टस</strong> बहुत कम पानी में CAM विधि से प्रकाश संश्लेषण करता है!'],
+  };
+  T.hi.qNum='प्रश्न'; T.hi.qNext='अगला →'; T.hi.qFinish='परिणाम देखें 🎉';
+  T.hi.feedCorrect='✅ सही! '; T.hi.feedWrong='❌ ';
+  T.hi.topicTips={
+    'सामग्री':'3 सामग्रियाँ हैं: प्रकाश, पानी, CO₂!','परिणाम':'प्रकाश संश्लेषण से ग्लूकोज़ और ऑक्सीजन बनते हैं!',
+    'स्थान':'क्लोरोप्लास्ट में प्रकाश संश्लेषण होता है!','रंध्र':'रंध्र (stomata) छोटे छेद हैं जहाँ CO₂ आती है!',
+    'सूत्र':'6CO₂+6H₂O+प्रकाश→C₆H₁₂O₆+6O₂','क्लोरोफिल':'क्लोरोफिल सूर्य प्रकाश अवशोषित करता है!',
+  };
+  T.hi.quizData=[
+    [
+      {q:'प्रकाश संश्लेषण के लिए क्या नहीं चाहिए?',opts:['सूर्य प्रकाश','पानी','CO₂','हवा का झोंका'],ans:3,exp:'प्रकाश संश्लेषण के लिए सूर्य प्रकाश, पानी और CO₂ चाहिए। हवा का झोंका नहीं!',topic:'सामग्री'},
+      {q:'प्रकाश संश्लेषण कहाँ होता है?',opts:['जड़','तना','पत्ती','फूल'],ans:2,exp:'प्रकाश संश्लेषण मुख्यतः पत्तियों में होता है जहाँ क्लोरोप्लास्ट होते हैं!',topic:'स्थान'},
+      {q:'प्रकाश संश्लेषण से क्या बनता है?',opts:['पानी','CO₂','ग्लूकोज़ और ऑक्सीजन','नाइट्रोजन'],ans:2,exp:'प्रकाश संश्लेषण से ग्लूकोज़ (भोजन) और ऑक्सीजन बनते हैं!',topic:'परिणाम'},
+    ],
+    [
+      {q:'पानी किस हिस्से से सोखा जाता है?',opts:['पत्तियाँ','फूल','जड़ें','तना'],ans:2,exp:'जड़ें मिट्टी से पानी सोखती हैं और पत्तियों तक भेजती हैं!',topic:'सामग्री'},
+      {q:'CO₂ पत्ती में कैसे प्रवेश करती है?',opts:['जड़ें','रंध्र (Stomata)','पंखुड़ी','तना'],ans:1,exp:'CO₂ रंध्र (stomata) से प्रवेश करती है — पत्ती की सतह पर छोटे छेद!',topic:'रंध्र'},
+      {q:'एनिमेशन में कितने दृश्य थे?',opts:['4','5','6','7'],ans:2,exp:'प्रकाश→पानी→CO₂→क्लोरोप्लास्ट→O₂→वृद्धि = 6 दृश्य!',topic:'परिणाम'},
+    ],
+    [
+      {q:'सूर्य प्रकाश = 0% होने पर क्या होता है?',opts:['तेज़ होता है','रुक जाता है','पानी बढ़ता है','O₂ बढ़ती है'],ans:1,exp:'बिना प्रकाश के ऊर्जा नहीं, इसलिए प्रकाश संश्लेषण पूरी तरह रुक जाता है!',topic:'सामग्री'},
+      {q:'पानी कम होने पर पत्तियों का क्या होता है?',opts:['लाल','नीला','पीला और मुरझाना','बड़ा'],ans:2,exp:'पर्याप्त पानी न होने पर क्लोरोफिल टूटता है और पत्तियाँ पीली हो जाती हैं।',topic:'सामग्री'},
+      {q:'प्रकाश संश्लेषण सबसे सक्रिय कब?',opts:['केवल प्रकाश अधिक','केवल पानी अधिक','तीनों सामग्री पर्याप्त','कोई सामग्री नहीं'],ans:2,exp:'तीनों — प्रकाश, पानी, CO₂ — पर्याप्त होने पर प्रकाश संश्लेषण सबसे अधिक!',topic:'सामग्री'},
+    ],
+    [
+      {q:'क्लोरोप्लास्ट कहाँ होते हैं?',opts:['जड़ कोशिका','पत्ती कोशिका','तना कोशिका','फूल कोशिका'],ans:1,exp:'क्लोरोप्लास्ट मुख्यतः पत्ती कोशिकाओं में होते हैं — यहीं प्रकाश संश्लेषण!',topic:'स्थान'},
+      {q:'रासायनिक सूत्र में CO₂ कितनी चाहिए?',opts:['6','3','12','9'],ans:0,exp:'6CO₂ + 6H₂O + प्रकाश → C₆H₁₂O₆ + 6O₂',topic:'सूत्र'},
+      {q:'पत्तियाँ हरी क्यों होती हैं?',opts:['पानी के कारण','क्लोरोफिल के कारण','प्रकाश के कारण','CO₂ के कारण'],ans:1,exp:'क्लोरोफिल एक हरा वर्णक है जो प्रकाश अवशोषित करता है — इसीलिए पत्तियाँ हरी!',topic:'क्लोरोफिल'},
+    ],
+  ];
+})();
+
 function t(key){ return (T[currentLang]||T.ko)[key] || T.ko[key] || key; }
 
 function toggleLangMenu(btn){
@@ -1653,21 +2003,95 @@ document.addEventListener('click', e=>{
 });
 
 /* ═══════════════════════════════════════════
-   GPT CHATBOT
+   SMART KEYWORD CHATBOT (No API Key Required)
 ═══════════════════════════════════════════ */
-let chatApiKey = '';
-let chatHistory = [];
+const CHAT_KB = {
+  ko:[
+    {k:['광합성','뭐야','무엇','뭐에요','이란'],r:'🌿 광합성은 식물이 햇빛, 물, 이산화탄소를 이용해서 스스로 포도당(영양분)을 만드는 과정이에요! 결과로 산소도 나와요 😊'},
+    {k:['재료','필요','뭐가','성분'],r:'☀️💧💨 광합성의 3가지 재료는 <strong>햇빛, 물(H₂O), 이산화탄소(CO₂)</strong>예요! 세 가지가 모두 있어야 광합성이 일어나요!'},
+    {k:['결과','산소','포도당','만들','생성'],r:'🍬🌬️ 광합성으로 <strong>포도당</strong>(식물의 먹이)과 <strong>산소</strong>(우리가 숨쉬는 공기)가 만들어져요!'},
+    {k:['엽록체','엽록소','chloro','초록'],r:'🟢 엽록체는 잎 세포 안에 있는 초록색 알갱이로, 광합성이 일어나는 곳이에요! 엽록소가 햇빛을 흡수해요.'},
+    {k:['기공','stomata','구멍'],r:'🌿 기공은 잎에 있는 아주 작은 구멍이에요! 이산화탄소가 들어오고 산소가 나가는 통로예요.'},
+    {k:['공식','식','화학','방정식','6co2'],r:'📐 광합성 화학 공식은:<br><strong>6CO₂ + 6H₂O + 빛에너지 → C₆H₁₂O₆ + 6O₂</strong><br>이산화탄소 6개 + 물 6개 + 빛 → 포도당 1개 + 산소 6개예요!'},
+    {k:['햇빛','빛','태양','없으면','0'],r:'☀️ 햇빛이 없으면 에너지원이 없어서 광합성이 완전히 멈춰요! 그래서 햇빛이 아주 중요해요.'},
+    {k:['물','뿌리','흡수'],r:'💧 물은 뿌리에서 흡수되어 줄기를 통해 잎까지 올라가요! 물이 부족하면 잎이 노랗게 시들어요.'},
+    {k:['선인장','cam','특수','사막'],r:'🌵 선인장은 CAM이라는 특수한 광합성 방법을 써서 물이 매우 적은 사막에서도 살 수 있어요!'},
+    {k:['가을','빨','단풍','색'],r:'🍂 가을에 잎이 빨개지는 건 엽록소가 분해되면서 숨어있던 빨간·노란 색소가 드러나기 때문이에요!'},
+    {k:['퀴즈','점수','문제','맞','틀'],r:'📝 퀴즈는 각 단원 학습 후 풀 수 있어요! 67점 이상이면 다음 단원이 열려요. 100점이면 별 3개! ⭐⭐⭐'},
+    {k:['안녕','hello','hi','처음','시작'],r:'안녕하세요! 저는 초록이예요 🌿 광합성에 대해 뭐든지 물어보세요! 함께 공부해봐요 📚'},
+    {k:['고마워','감사','thanks'],r:'천만에요! 😊 더 궁금한 게 있으면 언제든지 물어보세요 🌿'},
+  ],
+  en:[
+    {k:['photosynthesis','what is','explain','mean'],r:'🌿 Photosynthesis is how plants use sunlight, water, and CO₂ to make their own food (glucose)! Oxygen is also produced as a result 😊'},
+    {k:['ingredients','need','require','materials'],r:'☀️💧💨 The 3 ingredients are <strong>sunlight, water (H₂O), and carbon dioxide (CO₂)</strong>! All three must be present for photosynthesis!'},
+    {k:['result','oxygen','glucose','produce','make'],r:'🍬🌬️ Photosynthesis produces <strong>glucose</strong> (plant food) and <strong>oxygen</strong> (the air we breathe)!'},
+    {k:['chloroplast','chlorophyll','green'],r:'🟢 Chloroplasts are green structures inside leaf cells — that\'s where photosynthesis happens! Chlorophyll absorbs sunlight.'},
+    {k:['stomata','hole','pore'],r:'🌿 Stomata are tiny holes in leaves! They\'re the passageway where CO₂ enters and O₂ exits.'},
+    {k:['formula','equation','chemical','6co2'],r:'📐 The chemical formula is:<br><strong>6CO₂ + 6H₂O + Light → C₆H₁₂O₆ + 6O₂</strong><br>6 CO₂ + 6 H₂O + Light → 1 Glucose + 6 O₂!'},
+    {k:['sunlight','light','sun','without','zero','0'],r:'☀️ Without sunlight there\'s no energy source and photosynthesis completely stops! That\'s why sunlight is so important.'},
+    {k:['water','root','absorb'],r:'💧 Water is absorbed by roots and travels up the stem to the leaves! Low water causes leaves to turn yellow.'},
+    {k:['cactus','cam','desert','special'],r:'🌵 Cacti use a special method called CAM to photosynthesize even in deserts with very little water!'},
+    {k:['autumn','fall','red','color','colour'],r:'🍂 Leaves turn red in autumn because chlorophyll breaks down, revealing the hidden red and yellow pigments!'},
+    {k:['quiz','score','question','correct','wrong'],r:'📝 You can take a quiz after studying each unit! Score 67%+ to unlock the next unit. 100% = 3 stars! ⭐⭐⭐'},
+    {k:['hello','hi','hey','start','begin'],r:'Hello! I\'m Greenie 🌿 Ask me anything about photosynthesis! Let\'s study together 📚'},
+    {k:['thank','thanks','great'],r:'You\'re welcome! 😊 Feel free to ask anything else 🌿'},
+  ],
+  sw:[
+    {k:['usanisinuru','nini','maana','eleza'],r:'🌿 Usanisinuru ni jinsi mimea inavyotumia jua, maji, na CO₂ kutengeneza chakula chao (glukosi)! Oksijeni pia hutolewa 😊'},
+    {k:['viungo','inahitaji','lazima'],r:'☀️💧💨 Viungo 3 ni <strong>jua, maji (H₂O), na dioksidi kaboni (CO₂)</strong>! Vyote vitatu lazima viwepo!'},
+    {k:['matokeo','oksijeni','glukosi','uzalishaji'],r:'🍬🌬️ Usanisinuru unazalisha <strong>glukosi</strong> (chakula cha mmea) na <strong>oksijeni</strong> (hewa tunayopumua)!'},
+    {k:['kloropilasti','klorofili','kijani'],r:'🟢 Kloropilasti ni miundo ya kijani ndani ya seli za majani — hapa usanisinuru hufanyika! Klorofili inafyonza jua.'},
+    {k:['stomata','tundu','nafasi'],r:'🌿 Stomata ni matundu madogo kwenye majani! Hapa CO₂ huingia na O₂ hutoka.'},
+    {k:['fomula','kemikali','equation'],r:'📐 Fomula ya kemikali:<br><strong>6CO₂ + 6H₂O + Mwanga → C₆H₁₂O₆ + 6O₂</strong>'},
+    {k:['jua','mwanga','bila','sifuri'],r:'☀️ Bila jua hakuna chanzo cha nishati na usanisinuru unasimama! Ndiyo maana jua ni muhimu sana.'},
+    {k:['maji','mizizi','kufyonza'],r:'💧 Maji hufyonzwa na mizizi na kupanda hadi majani! Maji kidogo hufanya majani kugeuka njano.'},
+    {k:['asante','nashukuru','thanks'],r:'Karibu! 😊 Unaweza kuuliza swali lolote lingine 🌿'},
+    {k:['habari','hujambo','salamu'],r:'Habari! Mimi ni Kijani 🌿 Niulize chochote kuhusu usanisinuru! Hebu tujifunze pamoja 📚'},
+  ],
+  km:[
+    {k:['រូបសំយោគ','ជាអ្វី','អ្វី','ពន្យល់'],r:'🌿 រូបសំយោគ គឺ ដំណើរការ ដែល រុក្ខជាតិ ប្រើ ពន្លឺ ទឹក CO₂ ដើម្បី ផលិត អាហារ (ស្ករ)! O₂ ក៏ ចេញផង 😊'},
+    {k:['គ្រឿងផ្សំ','ត្រូវការ','ចាំបាច់'],r:'☀️💧💨 គ្រឿងផ្សំ 3 គឺ <strong>ពន្លឺ ទឹក (H₂O) និង CO₂</strong>! ត្រូវ ទាំង 3 ដើម្បី រូបសំយោគ!'},
+    {k:['លទ្ធផល','អុកស៊ីសែន','ស្ករ','ផលិត'],r:'🍬🌬️ រូបសំយោគ ផលិត <strong>ស្ករ</strong> (អាហាររុក្ខជាតិ) និង <strong>អុកស៊ីសែន</strong> (ខ្យល់ដកដង្ហើម)!'},
+    {k:['chloroplast','chlorophyll','បៃតង'],r:'🟢 Chloroplast ជា រចនាសម្ព័ន្ធ បៃតង ក្នុង កោសិកា ស្លឹក — ទីនេះ រូបសំយោគ! Chlorophyll ស្រូប ពន្លឺ។'},
+    {k:['stomata','រន្ធ','តូច'],r:'🌿 Stomata ជា រន្ធ តូចៗ នៅ ស្លឹក! CO₂ ចូល ហើយ O₂ ចេញ តាម ទីនេះ។'},
+    {k:['រូបមន្ត','គីមី','equation'],r:'📐 រូបមន្ត គីមី:<br><strong>6CO₂ + 6H₂O + ពន្លឺ → C₆H₁₂O₆ + 6O₂</strong>'},
+    {k:['សួស្តី','ហេ','ចាប់ផ្តើម'],r:'សួស្តី! ខ្ញុំ Greenie 🌿 សួរ ខ្ញុំ អំពី រូបសំយោគ! តោះ រៀន ជាមួយ 📚'},
+    {k:['អរគុណ','សូម','thanks'],r:'រីករាយ ណាស់! 😊 សួរ បន្ថែម បាន 🌿'},
+  ],
+  hi:[
+    {k:['प्रकाश संश्लेषण','क्या है','बताओ','समझाओ'],r:'🌿 प्रकाश संश्लेषण वह प्रक्रिया है जिसमें पौधे सूर्य प्रकाश, पानी और CO₂ से ग्लूकोज़ बनाते हैं! ऑक्सीजन भी बनती है 😊'},
+    {k:['सामग्री','चाहिए','ज़रूरी'],r:'☀️💧💨 3 सामग्रियाँ हैं: <strong>सूर्य प्रकाश, पानी (H₂O), और CO₂</strong>! तीनों होने चाहिए!'},
+    {k:['परिणाम','ऑक्सीजन','ग्लूकोज़','बनता','उत्पाद'],r:'🍬🌬️ प्रकाश संश्लेषण से <strong>ग्लूकोज़</strong> (भोजन) और <strong>ऑक्सीजन</strong> (साँस की हवा) बनते हैं!'},
+    {k:['क्लोरोप्लास्ट','क्लोरोफिल','हरा'],r:'🟢 क्लोरोप्लास्ट पत्ती कोशिकाओं में हरी संरचनाएँ हैं — यहीं प्रकाश संश्लेषण होता है! क्लोरोफिल प्रकाश सोखता है।'},
+    {k:['रंध्र','stomata','छेद'],r:'🌿 रंध्र (stomata) पत्ती में छोटे छेद हैं! CO₂ यहाँ से अंदर आती है और O₂ बाहर जाती है।'},
+    {k:['सूत्र','रासायनिक','formula'],r:'📐 रासायनिक सूत्र:<br><strong>6CO₂ + 6H₂O + प्रकाश → C₆H₁₂O₆ + 6O₂</strong>'},
+    {k:['नमस्ते','हेलो','शुरू'],r:'नमस्ते! मैं हरित हूँ 🌿 प्रकाश संश्लेषण के बारे में कुछ भी पूछो! साथ पढ़ते हैं 📚'},
+    {k:['धन्यवाद','शुक्रिया','thanks'],r:'आपका स्वागत है! 😊 और कुछ पूछना हो तो बताएँ 🌿'},
+  ],
+};
+
+function getBotResponse(text, lang){
+  const lower = text.toLowerCase();
+  const kb = CHAT_KB[lang] || CHAT_KB.ko;
+  for(const item of kb){
+    if(item.k.some(k => lower.includes(k.toLowerCase()))){
+      return item.r;
+    }
+  }
+  // Fallback responses per language
+  const fallbacks = {
+    ko:'🌿 좋은 질문이에요! 광합성은 햇빛 + 물 + 이산화탄소 → 포도당 + 산소의 과정이에요. 더 자세히 알고 싶은 부분이 있으면 물어봐요! 😊',
+    en:'🌿 Great question! Photosynthesis = sunlight + water + CO₂ → glucose + oxygen. Ask me something more specific! 😊',
+    sw:'🌿 Swali zuri! Usanisinuru = jua + maji + CO₂ → glukosi + oksijeni. Niulize zaidi! 😊',
+    km:'🌿 សំណួរ ល្អ! រូបសំយោគ = ពន្លឺ + ទឹក + CO₂ → ស្ករ + O₂! 😊',
+    hi:'🌿 अच्छा सवाल! प्रकाश संश्लेषण = प्रकाश + पानी + CO₂ → ग्लूकोज़ + ऑक्सीजन। और पूछें! 😊',
+  };
+  return fallbacks[lang] || fallbacks.ko;
+}
 
 function toggleChat(){
   const panel = document.getElementById('chatPanel');
   panel.classList.toggle('open');
-}
-function setApiKey(){
-  const val = document.getElementById('chatApiInput').value.trim();
-  if(!val.startsWith('sk-')){ alert('올바른 API 키 형식이 아니에요. sk- 로 시작해야 해요.'); return; }
-  chatApiKey = val;
-  document.getElementById('chatApiBox').style.display='none';
-  addBotMsg((T[currentLang]||T.ko).chatWelcome);
 }
 function addBotMsg(html, isTyping=false){
   const msgs = document.getElementById('chatMessages');
@@ -1686,39 +2110,19 @@ function addUserMsg(text){
   msgs.appendChild(div);
   msgs.scrollTop = msgs.scrollHeight;
 }
-async function sendChat(){
-  if(!chatApiKey){ alert((T[currentLang]||T.ko).chatApiLabel); return; }
+function sendChat(){
   const input = document.getElementById('chatInput');
   const text = input.value.trim();
   if(!text) return;
   input.value='';
   addUserMsg(text);
-  chatHistory.push({role:'user',content:text});
   const l = T[currentLang]||T.ko;
-  const typing = addBotMsg(l.chatTyping, true);
-  try{
-    const res = await fetch('https://api.openai.com/v1/chat/completions',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+chatApiKey},
-      body:JSON.stringify({
-        model:'gpt-3.5-turbo',
-        messages:[
-          {role:'system',content:l.systemPrompt},
-          ...chatHistory.slice(-8),
-        ],
-        max_tokens:200,
-        temperature:0.7,
-      }),
-    });
-    const data = await res.json();
-    if(data.error){ typing.innerHTML='❌ '+data.error.message; return; }
-    const reply = data.choices[0].message.content;
+  const typing = addBotMsg(l.chatTyping||'...', true);
+  setTimeout(()=>{
+    const reply = getBotResponse(text, currentLang);
     typing.className='chat-msg bot';
-    typing.innerHTML = reply.replace(/\n/g,'<br>');
-    chatHistory.push({role:'assistant',content:reply});
-  } catch(e){
-    typing.innerHTML='❌ 네트워크 오류가 발생했어요. 다시 시도해주세요.';
-  }
+    typing.innerHTML = reply;
+  }, 600 + Math.random()*400);
 }
 
 // Initialize
@@ -1735,13 +2139,6 @@ applyLang();
       <div class="ch-status" id="ch-status">광합성 전문 선생님</div>
     </div>
     <button class="chat-close" onclick="toggleChat()">✕</button>
-  </div>
-  <div class="chat-api-box" id="chatApiBox">
-    <p id="chat-api-label">🔑 OpenAI API 키를 입력해야 채팅할 수 있어요:</p>
-    <div class="chat-api-row">
-      <input type="password" id="chatApiInput" placeholder="sk-..." />
-      <button onclick="setApiKey()">✓</button>
-    </div>
   </div>
   <div class="chat-messages" id="chatMessages">
     <div class="chat-msg bot" id="chat-welcome-msg">안녕하세요! 저는 초록이예요 🌿<br>광합성에 대해 뭐든지 물어보세요!</div>
